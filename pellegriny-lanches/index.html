@@ -400,6 +400,22 @@ footer .note{color:var(--faint);font-size:13px;max-width:520px;margin:16px auto 
   transition:all .5s var(--ease);white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+/* plano B se o whatsapp:// não abrir */
+.wa-fallback{
+  position:fixed;left:50%;z-index:86;width:min(520px,calc(100% - 28px));
+  bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  display:none;transform:translateX(-50%);
+  background:var(--card2);border:1.5px solid rgba(37,211,102,.55);border-radius:22px;
+  padding:18px 20px;box-shadow:0 24px 54px rgba(0,0,0,.6);
+}
+.wa-fallback.show{display:block;animation:waFallbackIn .5s var(--ease) both}
+@keyframes waFallbackIn{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+.wa-fallback h4{font-size:16.5px;font-weight:900;margin-bottom:5px}
+.wa-fallback p{color:var(--muted);font-size:14px;font-weight:600}
+.wa-fallback .num{font-family:"Bebas Neue",sans-serif;font-size:32px;letter-spacing:.04em;color:var(--cheese);line-height:1.1;margin:8px 0 13px}
+.wa-fallback .row{display:flex;gap:10px;flex-wrap:wrap}
+.wa-fallback .btn{flex:1;padding:14px;font-size:15px;min-width:140px}
+.wa-fallback-close{position:absolute;right:10px;top:8px;width:40px;height:40px;border-radius:50%;color:var(--muted);font-size:17px;font-weight:900;display:grid;place-items:center}
 .fly{position:fixed;z-index:95;width:64px;height:64px;border-radius:16px;object-fit:cover;pointer-events:none;box-shadow:0 16px 36px rgba(0,0,0,.55);transition:all .85s cubic-bezier(.5,-.1,.3,1)}
 
 
@@ -512,7 +528,7 @@ h1 .w i.hot,h1 .w i.fire{animation:wordUp 1s var(--ease) backwards,shimmer 3.4s 
       <p class="lead">O <b>X-Tudo</b> caprichado e as <b>pizzas</b> da Pellegriny agora num cardápio só seu: escolha, monte do seu jeito e finalize o pedido direto no <b>WhatsApp da casa</b> — sem plastificado, sem espera.</p>
       <div class="cta-row">
         <a class="btn btn-red magnetic" href="#cardapio">Ver o cardápio ↓</a>
-        <a class="btn btn-wa magnetic" href="https://wa.me/5573998408084?text=Ol%C3%A1%2C%20Pellegriny%20Lanches!%20Quero%20fazer%20um%20pedido." target="_blank" rel="noopener">Pedir no WhatsApp</a>
+        <a class="btn btn-wa magnetic" id="waHero" href="whatsapp://send?phone=5573998408084&amp;text=Ol%C3%A1%2C%20Pellegriny%20Lanches!%20Quero%20fazer%20um%20pedido.">Pedir no WhatsApp</a>
       </div>
     </div>
 
@@ -670,10 +686,10 @@ h1 .w i.hot,h1 .w i.fire{animation:wordUp 1s var(--ease) backwards,shimmer 3.4s 
 
     <div class="planb" id="planB">
       <h4>Pedido montado! 🎉</h4>
-      <p>Toque abaixo para abrir o WhatsApp da Pellegriny com tudo preenchido. Se o aplicativo bloquear o link, copie o pedido e cole na conversa.</p>
+      <p>Toque abaixo para abrir direto no WhatsApp da Pellegriny, já na conversa com tudo preenchido. Se não abrir, copie o pedido e cole na conversa do número abaixo.</p>
       <div class="msg" id="planBMsg"></div>
       <div class="row">
-        <a class="btn btn-wa" id="waOpen" href="#" target="_blank" rel="noopener">Abrir WhatsApp</a>
+        <a class="btn btn-wa" id="waOpen" href="whatsapp://send?phone=5573998408084">Abrir WhatsApp</a>
         <button class="btn btn-ghost" id="copyOrder" type="button">Copiar pedido</button>
       </div>
       <div class="num">(73) 99840-8084</div>
@@ -697,6 +713,17 @@ h1 .w i.hot,h1 .w i.fire{animation:wordUp 1s var(--ease) backwards,shimmer 3.4s 
   </div>
 </div>
 
+<div class="wa-fallback" id="waFallback" role="alert">
+  <button class="wa-fallback-close" id="waFallbackClose" type="button" aria-label="Fechar aviso">✕</button>
+  <h4>O WhatsApp não abriu?</h4>
+  <p id="waFallbackText">Sem problema: copie o pedido e cole na conversa da Pellegriny neste número:</p>
+  <div class="num">(73) 99840-8084</div>
+  <div class="row">
+    <button class="btn btn-wa" id="waFallbackCopy" type="button">Copiar pedido</button>
+    <a class="btn btn-ghost" id="waFallbackRetry" href="whatsapp://send?phone=5573998408084">Tentar de novo</a>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -704,6 +731,66 @@ h1 .w i.hot,h1 .w i.fire{animation:wordUp 1s var(--ease) backwards,shimmer 3.4s 
 "use strict";
 var WHATS = "5573998408084";
 var money = function(v){ return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); };
+
+/* ── abrir direto no app do WhatsApp (esquema whatsapp://) ──
+   Link https (wa.me) é bloqueado no visualizador interno do
+   WhatsApp; o esquema direto abre a conversa no próprio app.
+   Se nada abrir em ~1,4s, mostra o plano B: copiar + número. */
+var waLeftPage=false, waFallbackTimer=null, waFallbackPayload="";
+function waUrl(text){
+  return "whatsapp://send?phone="+WHATS+(text?"&text="+encodeURIComponent(text):"");
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden) waLeftPage=true;
+});
+window.addEventListener("pagehide",function(){ waLeftPage=true; });
+window.addEventListener("blur",function(){ waLeftPage=true; });
+function showWaFallback(text){
+  waFallbackPayload=text||"";
+  var box=document.getElementById("waFallback");
+  document.getElementById("waFallbackText").textContent = text
+    ? "Sem problema: copie o pedido e cole na conversa da Pellegriny neste número:"
+    : "Sem problema: chama a Pellegriny direto neste número:";
+  document.getElementById("waFallbackCopy").textContent = text ? "Copiar pedido" : "Copiar número";
+  document.getElementById("waFallbackRetry").href = waUrl(text);
+  box.classList.add("show");
+}
+function hideWaFallback(){
+  document.getElementById("waFallback").classList.remove("show");
+}
+function openWhatsApp(text){
+  hideWaFallback();
+  waLeftPage=false;
+  clearTimeout(waFallbackTimer);
+  window.location.assign(waUrl(text));
+  waFallbackTimer=setTimeout(function(){
+    if(!waLeftPage && !document.hidden) showWaFallback(text);
+  },1400);
+}
+document.getElementById("waFallbackClose").addEventListener("click",hideWaFallback);
+document.getElementById("waFallbackRetry").addEventListener("click",function(e){
+  e.preventDefault();
+  openWhatsApp(waFallbackPayload);
+});
+document.getElementById("waFallbackCopy").addEventListener("click",function(){
+  var payload=waFallbackPayload || "(73) 99840-8084";
+  function done(){
+    toast(waFallbackPayload ? "Pedido copiado! Cola lá no WhatsApp ✓" : "Número copiado: (73) 99840-8084 ✓");
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(payload).then(done,function(){ fallbackCopy(payload); done(); });
+  } else { fallbackCopy(payload); done(); }
+});
+/* botão do topo: abre direto no WhatsApp */
+document.getElementById("waHero").addEventListener("click",function(e){
+  e.preventDefault();
+  openWhatsApp("Olá, Pellegriny Lanches! Quero fazer um pedido.");
+});
+/* botão do plano B no pedido: abre direto no WhatsApp */
+document.getElementById("waOpen").addEventListener("click",function(e){
+  e.preventDefault();
+  openWhatsApp(document.getElementById("planBMsg").textContent);
+});
 
 /* ── dados de exemplo da prévia (trocar pelos oficiais) ── */
 var EXTRAS_LANCHE = [
@@ -1057,9 +1144,12 @@ finishBtn.addEventListener("click",function(){
     renderCart();
     var msg=buildMessage();
     document.getElementById("planBMsg").textContent=msg;
-    document.getElementById("waOpen").href="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
+    document.getElementById("waOpen").href=waUrl(msg);
     document.getElementById("planB").classList.add("show");
     celebrate();
+    /* tenta abrir direto no WhatsApp; se não abrir, o plano B
+       (copiar o pedido + número) fica visível aqui e no aviso */
+    setTimeout(function(){ openWhatsApp(msg); },900);
     setTimeout(function(){
       document.getElementById("planB").scrollIntoView({behavior:"smooth",block:"center"});
     },1500);

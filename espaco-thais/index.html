@@ -559,7 +559,7 @@ nav.bottom button.active svg{animation:iconBob 2.2s ease-in-out infinite}
 
 <div class="browser-banner" id="browserBanner" role="note">
   <div class="wrap">
-    <p>Você abriu esta página <b>dentro do WhatsApp</b>, onde o agendamento pode travar. Pra funcionar direto, toca nos <b>⋮</b> no canto e escolhe <b>“Abrir no navegador”</b>.</p>
+    <p>Você abriu esta página <b>dentro do WhatsApp</b> — pode agendar aqui mesmo: ao confirmar, abrimos a conversa do salão <b>direto no WhatsApp</b>, com a mensagem pronta.</p>
     <button type="button" id="browserBannerClose" aria-label="Fechar aviso">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
     </button>
@@ -751,9 +751,10 @@ nav.bottom button.active svg{animation:iconBob 2.2s ease-in-out infinite}
 /* ===== dados ilustrativos da prévia ===== */
 var WHATS = "5551981246120";
 var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* página aberta dentro do WhatsApp: lá os links externos travam
-   ("Não é possível abrir links nesta página") — o certo é abrir
-   o HTML no navegador do celular, onde o wa.me abre o app direto */
+/* página aberta dentro do WhatsApp: lá os links https externos
+   travam ("Não é possível abrir links nesta página"), então o
+   agendamento abre o próprio WhatsApp pelo esquema direto do app
+   (whatsapp://send) — sem depender de link externo nenhum */
 var IN_WHATSAPP = /WhatsApp/i.test(navigator.userAgent || "");
 if(IN_WHATSAPP){
   var browserBanner = document.getElementById("browserBanner");
@@ -1128,7 +1129,9 @@ document.getElementById("drawerClose").addEventListener("click",closeDrawer);
 scrim.addEventListener("click",closeDrawer);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDrawer();});
 
-/* finalizar: no navegador, o wa.me abre o app do WhatsApp direto;
+/* finalizar: abre o próprio WhatsApp pelo esquema direto do app
+   (whatsapp://send), que funciona inclusive com a página aberta
+   dentro do visualizador do WhatsApp, onde link https é bloqueado;
    se não abrir, mostra a mensagem pra copiar e colar */
 var finishBtn = document.getElementById("finish"), finishLabel = document.getElementById("finishLabel"), warn = document.getElementById("warn");
 var waFallback = document.getElementById("waFallback"),
@@ -1213,13 +1216,11 @@ finishBtn.addEventListener("click",function(){
     "Valor: " + money(total()) + "\n" +
     "Nome: " + name + (note ? "\nObservação: " + note : "") +
     "\n\nPodem confirmar pra mim? Obrigada!";
-  /* HTML é pra abrir no navegador: lá o link oficial wa.me abre o
-     app do WhatsApp direto, com a mensagem pronta. Só se a página
-     estiver presa dentro do próprio WhatsApp (onde o wa.me é
-     bloqueado) tentamos o esquema do app pra escapar. */
-  var url = IN_WHATSAPP
-    ? "whatsapp://send?phone=" + WHATS + "&text=" + encodeURIComponent(msg)
-    : "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(msg);
+  /* Sempre o esquema direto do app: abre a conversa do salão no
+     próprio WhatsApp com a mensagem pronta — inclusive quando a
+     página está aberta dentro do visualizador do WhatsApp, onde
+     links https são bloqueados. Nada de link externo aqui. */
+  var url = "whatsapp://send?phone=" + WHATS + "&text=" + encodeURIComponent(msg);
   finishBtn.classList.add("done");
   burstSparkles();
   finishLabel.textContent = "Pronto! Abrindo o WhatsApp ✓";
