@@ -54,35 +54,55 @@ h1,h2,h3{font-family:"Marcellus",serif;font-weight:400;margin:0}
 .wrap{width:min(1240px,100% - 40px);margin-inline:auto}
 @media(max-width:640px){.wrap{width:calc(100% - 32px)}}
 
-/* ---------- entrada suave ao rolar (scroll reveal) ---------- */
-@keyframes riseIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-html.js .rise{opacity:.5;transform:translateY(42px) scale(.98);
-  transition:opacity 1.05s cubic-bezier(.22,.8,.3,1),transform 1.05s cubic-bezier(.22,.8,.3,1);
-  transition-delay:var(--d,0s);will-change:opacity,transform;
-  /* fallback por tempo: se o JS/observador atrasar ou travar (visualizador
-     interno do WhatsApp), o bloco aparece sozinho — nada preso embaçado */
-  animation:riseFailsafe .9s ease 5s forwards}
-@keyframes riseFailsafe{to{opacity:1;transform:none}}
-html.js .rise.in{opacity:1;transform:none;animation:none}
-html.js .rise.settled{transition:transform .38s cubic-bezier(.22,.8,.3,1),box-shadow .38s ease,border-color .38s ease;
-  transition-delay:0s;will-change:auto;animation:none}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  html.js .rise{opacity:1;transform:none;transition:opacity .6s ease;animation:none}
-  .hero h2 .w,.hero p.lead,.hero-cta{animation:none}
-}
+/* ---------- entrada ao rolar (scroll reveal) ----------
+   Nenhum bloco nasce escondido, transparente ou embaçado esperando
+   JS/rolagem: sem JS (ou com JS quebrado) tudo já está visível e
+   nítido. Quando o bloco chega na tela, ele ganha .in e faz a
+   entrada desembaçando — animação CSS forwards de ~1s, que
+   termina sozinha e nunca trava embaçada. */
+@keyframes riseIn{from{transform:translateY(26px);filter:blur(6px)}to{transform:none;filter:blur(0)}}
+.rise{opacity:1;transform:none;filter:none}
+.rise.in{animation:riseReveal .9s cubic-bezier(.22,.8,.3,1) both;animation-delay:var(--d,0s)}
+@keyframes riseReveal{from{opacity:.15;transform:translateY(38px) scale(.985);filter:blur(7px)}
+  to{opacity:1;transform:none;filter:blur(0)}}
+.rise.settled{filter:none;transition:transform .38s cubic-bezier(.22,.8,.3,1),box-shadow .38s ease,border-color .38s ease}
+@keyframes popIn{from{transform:translateY(18px) scale(.98);filter:blur(5px)}to{transform:none;filter:blur(0)}}
+.pop{animation:popIn .55s cubic-bezier(.22,.8,.3,1) both}
 
-/* aviso: página aberta dentro do WhatsApp (links travam lá dentro) */
+/* aviso: página aberta dentro do WhatsApp (links travam lá dentro).
+   O botão usa intent do Android pra abrir a versão pública direto
+   no Chrome, fora do visualizador interno do WhatsApp. */
 .browser-banner{display:none;position:sticky;top:0;z-index:70;color:#fff;
   background:linear-gradient(90deg,#38091f,var(--plum2) 55%,var(--rose));
-  padding:12px 0;box-shadow:0 10px 24px -12px rgba(56,9,35,.6)}
-.browser-banner.show{display:block;animation:riseIn .6s cubic-bezier(.22,.8,.3,1) both}
-.browser-banner .wrap{display:flex;align-items:center;gap:14px}
-.browser-banner p{margin:0;flex:1;font-size:15px;line-height:1.45;font-weight:300}
+  padding:16px 0 18px;box-shadow:0 14px 30px -12px rgba(56,9,35,.65);
+  border-bottom:3px solid var(--gold2)}
+.browser-banner.show{display:block}
+.browser-banner .wrap{position:relative;display:flex;flex-direction:column;gap:12px}
+.browser-banner p{margin:0;font-size:16.5px;line-height:1.45;font-weight:300;padding-right:48px}
 .browser-banner p b{font-weight:700;color:var(--gold2)}
-.browser-banner button{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
-  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff}
-.browser-banner button svg{width:17px;height:17px}
+.browser-banner .chrome-btn{display:flex;align-items:center;justify-content:center;gap:11px;
+  min-height:58px;padding:15px 26px;border-radius:999px;text-decoration:none;
+  font-size:19px;font-weight:700;letter-spacing:.01em;color:#38091f;
+  background:linear-gradient(135deg,#fff,#ffe9f1 60%,var(--gold2));
+  box-shadow:0 5px 0 #8a5a12,0 16px 30px -12px rgba(0,0,0,.55);
+  transition:transform .12s ease,box-shadow .12s ease}
+.browser-banner .chrome-btn:active{transform:translateY(4px);
+  box-shadow:0 1px 0 #8a5a12,0 8px 16px -10px rgba(0,0,0,.5)}
+.browser-banner .chrome-btn svg{width:25px;height:25px;flex:none}
+.browser-banner .chrome-fallback{margin:0;padding-right:0;font-size:14.5px;color:#ffd9e7}
+.browser-banner .chrome-fallback b{color:#fff}
+.browser-banner .chrome-fallback.attention{background:rgba(0,0,0,.32);border:1.5px dashed var(--gold2);
+  border-radius:14px;padding:11px 14px;font-size:15.5px}
+.browser-banner .banner-close{position:absolute;top:-4px;right:0;width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.4);color:#fff}
+.browser-banner .banner-close svg{width:17px;height:17px}
+@media(min-width:720px){
+  .browser-banner .wrap{flex-direction:row;align-items:center;flex-wrap:wrap}
+  .browser-banner p{flex:1;min-width:280px}
+  .browser-banner .chrome-btn{flex:none;min-width:270px}
+  .browser-banner .chrome-fallback{flex-basis:100%}
+}
 
 /* ---------- topo colorido ---------- */
 header.top{position:relative;color:#fff;overflow:hidden;
@@ -191,7 +211,8 @@ section.block{padding:52px 0 6px;scroll-margin-top:18px}
 .promo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 @media(max-width:980px){.promo-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.promo-grid{grid-template-columns:1fr}}
-.promo{position:relative;border-radius:28px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column}
+.promo{position:relative;border-radius:28px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;
+  transition:transform .38s cubic-bezier(.22,.8,.3,1),box-shadow .38s ease}
 .promo .ph{position:relative;aspect-ratio:16/10.5;overflow:hidden}
 .promo .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.22,.8,.3,1)}
 .promo:hover .ph img{transform:scale(1.06)}
@@ -212,7 +233,7 @@ section.block{padding:52px 0 6px;scroll-margin-top:18px}
 .items{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media(max-width:900px){.items{grid-template-columns:1fr}}
 .item{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);
-  transition:border-color .3s,box-shadow .3s}
+  transition:transform .38s cubic-bezier(.22,.8,.3,1),border-color .3s,box-shadow .3s}
 .item.open{border-color:var(--rose2);box-shadow:var(--shadow)}
 .item-main{display:flex;gap:18px;padding:16px;align-items:stretch;text-align:left;width:100%}
 .item .thumb{width:118px;flex:none;border-radius:16px;overflow:hidden}
@@ -376,27 +397,27 @@ nav.bottom button.active:active{transform:translateY(-7px) scale(.94)}
    brilho/pulso/clique 3D, pílula, microanimações, conquista
    ============================================================ */
 .avatar-wrap{animation:avatarIn 1s cubic-bezier(.34,1.4,.4,1) .1s both}
-@keyframes avatarIn{from{opacity:0;transform:scale(.7) translateY(14px)}to{opacity:1;transform:none}}
+@keyframes avatarIn{from{transform:scale(.7) translateY(14px);filter:blur(8px)}to{transform:none;filter:blur(0)}}
 .logo{animation:ringPulse 3.6s ease-in-out infinite}
 @keyframes ringPulse{0%,100%{box-shadow:0 10px 24px -8px rgba(0,0,0,.55),0 0 0 3px rgba(232,195,122,.85),0 0 0 5px rgba(255,255,255,.35)}
   50%{box-shadow:0 10px 24px -8px rgba(0,0,0,.55),0 0 0 3px rgba(232,195,122,1),0 0 0 9px rgba(232,195,122,.22)}}
 .cam-badge{animation:camBob 3.2s ease-in-out infinite}
 @keyframes camBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
-.top-name{animation:fadeSlide 1.1s cubic-bezier(.22,.8,.3,1) .25s both}
-@keyframes fadeSlide{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+.top-name{animation:fadeSlide 1.1s cubic-bezier(.22,.8,.3,1) .15s both}
+@keyframes fadeSlide{from{transform:translateX(-22px);filter:blur(7px)}to{transform:none;filter:blur(0)}}
 .badges .badge{animation:badgeIn .9s cubic-bezier(.34,1.4,.4,1) both}
-.badges .badge:nth-child(1){animation-delay:.55s}
-.badges .badge:nth-child(2){animation-delay:.7s}
-.badges .badge:nth-child(3){animation-delay:.85s}
-@keyframes badgeIn{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+.badges .badge:nth-child(1){animation-delay:.35s}
+.badges .badge:nth-child(2){animation-delay:.48s}
+.badges .badge:nth-child(3){animation-delay:.61s}
+@keyframes badgeIn{from{transform:translateY(14px) scale(.9);filter:blur(6px)}to{transform:none;filter:blur(0)}}
 .hero h2 .w{display:inline-block;
-  animation:wordIn .95s cubic-bezier(.22,.8,.3,1) both,riseFailsafe .6s ease 4.2s forwards;animation-delay:calc(.3s + var(--i)*.085s),4.2s}
-@keyframes wordIn{from{opacity:0;transform:translateY(.55em) rotate(1.4deg)}to{opacity:1;transform:none}}
-.hero h2 em::after{transform:scaleX(0);transform-origin:left;animation:underlineGrow 1s cubic-bezier(.22,.8,.3,1) 1.7s forwards}
+  animation:wordIn .85s cubic-bezier(.22,.8,.3,1) both;animation-delay:calc(.15s + var(--i)*.07s)}
+@keyframes wordIn{from{transform:translateY(.55em) rotate(1.4deg);filter:blur(9px)}to{transform:none;filter:blur(0)}}
+.hero h2 em::after{transform:scaleX(0);transform-origin:left;animation:underlineGrow 1s cubic-bezier(.22,.8,.3,1) 1.15s forwards}
 @keyframes underlineGrow{to{transform:scaleX(1)}}
-.hero p.lead{animation:fadeUp 1s cubic-bezier(.22,.8,.3,1) 1.3s both,riseFailsafe .6s ease 4.2s forwards}
-.hero-cta{animation:fadeUp 1s cubic-bezier(.22,.8,.3,1) 1.5s both,riseFailsafe .6s ease 4.2s forwards}
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.hero p.lead{animation:fadeUp 1s cubic-bezier(.22,.8,.3,1) .85s both}
+.hero-cta{animation:fadeUp 1s cubic-bezier(.22,.8,.3,1) 1s both}
+@keyframes fadeUp{from{transform:translateY(20px);filter:blur(6px)}to{transform:none;filter:blur(0)}}
 .marquee{overflow:hidden;background:linear-gradient(90deg,var(--gold),var(--gold2) 50%,var(--gold));color:#4a1030}
 .marquee-track{display:flex;width:max-content;animation:marqueeMove 16s linear infinite}
 .marquee:hover .marquee-track{animation-play-state:paused}
@@ -435,34 +456,34 @@ nav.bottom button.active:active{transform:translateY(-7px) scale(.94)}
 .off{animation:offFloat 3.4s ease-in-out infinite}
 @keyframes offFloat{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-3.5px) rotate(1deg)}}
 .week{animation:weekIn .8s cubic-bezier(.34,1.56,.64,1) .5s both}
-@keyframes weekIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes weekIn{from{transform:scale(.6)}to{transform:none}}
 .price-row .now,.item .price{display:inline-block}
-.promo.in .price-row .now,.item.in .price{animation:pricePop .85s cubic-bezier(.34,1.56,.64,1) .3s both}
-@keyframes pricePop{0%{transform:scale(.85);opacity:.4}55%{transform:scale(1.09)}100%{transform:scale(1);opacity:1}}
+.promo.in .price-row .now,.item.in .price,.promo.settled .price-row .now{animation:pricePop .85s cubic-bezier(.34,1.56,.64,1) .3s both}
+@keyframes pricePop{0%{transform:scale(.85)}55%{transform:scale(1.09)}100%{transform:scale(1)}}
 .sec-head h2::after{content:"";display:block;width:74px;height:4px;border-radius:4px;margin-top:12px;
   background:linear-gradient(90deg,var(--gold),var(--rose2));transform:scaleX(0);transform-origin:left;
   transition:transform 1s cubic-bezier(.22,.8,.3,1) .35s}
-.sec-head.in h2::after{transform:scaleX(1)}
+.sec-head.in h2::after,.sec-head.settled h2::after{transform:scaleX(1)}
 .note::before{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;transform:skewX(-20deg);z-index:0;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent)}
-.note.in::before{animation:noteShine 5.5s ease-in-out 1s infinite}
+.note.in::before,.note.settled::before{animation:noteShine 5.5s ease-in-out 1s infinite}
 @keyframes noteShine{0%,60%{left:-60%}92%,100%{left:130%}}
 .opts{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.22,.8,.3,1)}
 .opts>*{min-height:0}
-.item .opts-in{overflow:hidden;opacity:0;transform:translateY(-10px);
-  transition:opacity .45s ease .06s,transform .55s cubic-bezier(.22,.8,.3,1)}
+.item .opts-in{overflow:hidden;opacity:0;transform:translateY(-10px);filter:blur(5px);
+  transition:opacity .45s ease .06s,transform .55s cubic-bezier(.22,.8,.3,1),filter .5s ease .06s}
 .item.open .opts{grid-template-rows:1fr;max-height:none}
-.item.open .opts-in{opacity:1;transform:none}
+.item.open .opts-in{opacity:1;transform:none;filter:blur(0)}
 .item.open .chip,.drawer .chip{animation:chipIn .5s cubic-bezier(.34,1.4,.4,1) both}
 .item.open .chip:nth-child(2),.drawer .chip:nth-child(2){animation-delay:.09s}
 .item.open .chip:nth-child(3),.drawer .chip:nth-child(3){animation-delay:.18s}
-@keyframes chipIn{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes chipIn{from{transform:translateY(10px) scale(.92);filter:blur(4px)}to{transform:none;filter:blur(0)}}
 .chip.sel{animation:chipPop .45s cubic-bezier(.34,1.56,.64,1)}
 @keyframes chipPop{0%{transform:scale(.9)}55%{transform:scale(1.08) translateY(-2px)}100%{transform:scale(1) translateY(-1px)}}
 .item .chev{transition:transform .45s cubic-bezier(.34,1.4,.4,1),background .3s}
 .item.open .chev{background:linear-gradient(135deg,var(--rose2),var(--rose));color:#fff}
-nav.bottom{animation:navIn .95s cubic-bezier(.22,.9,.28,1) .55s both}
-@keyframes navIn{from{opacity:0;transform:translate(-50%,96px)}to{opacity:1;transform:translate(-50%,0)}}
+nav.bottom{animation:navIn .95s cubic-bezier(.22,.9,.28,1) .3s both}
+@keyframes navIn{from{transform:translate(-50%,96px)}to{transform:translate(-50%,0)}}
 .pill.moving{animation:pillSquash .55s cubic-bezier(.34,1.4,.4,1)}
 @keyframes pillSquash{0%{scale:1 1}35%{scale:1.14 .86}70%{scale:.95 1.07}100%{scale:1 1}}
 nav.bottom button.active svg{animation:iconPop .5s cubic-bezier(.34,1.56,.64,1)}
@@ -471,12 +492,12 @@ nav.bottom button.active svg{animation:iconPop .5s cubic-bezier(.34,1.56,.64,1)}
 .drawer.show .drawer-head h2{animation:fadeSlide .8s cubic-bezier(.22,.8,.3,1) .15s both}
 .drawer.show .drawer-head p{animation:fadeSlide .8s cubic-bezier(.22,.8,.3,1) .28s both}
 .drawer.show .step,.drawer.show .summary{animation:stepIn .7s cubic-bezier(.22,.8,.3,1) both}
-.drawer.show .step:nth-child(1){animation-delay:.2s}
-.drawer.show .step:nth-child(2){animation-delay:.32s}
-.drawer.show .step:nth-child(3){animation-delay:.44s}
-.drawer.show .step:nth-child(4){animation-delay:.56s}
-.drawer.show .summary{animation-delay:.68s}
-@keyframes stepIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.drawer.show .step:nth-child(1){animation-delay:.1s}
+.drawer.show .step:nth-child(2){animation-delay:.2s}
+.drawer.show .step:nth-child(3){animation-delay:.3s}
+.drawer.show .step:nth-child(4){animation-delay:.4s}
+.drawer.show .summary{animation-delay:.5s}
+@keyframes stepIn{from{transform:translateY(26px);filter:blur(5px)}to{transform:none;filter:blur(0)}}
 .step h3 .n{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
 .step:hover h3 .n{transform:scale(1.18) rotate(-6deg)}
 .drawer-close{transition:transform .4s cubic-bezier(.34,1.4,.4,1),background .3s}
@@ -516,9 +537,9 @@ header.top{background-size:190% 190%;animation:headerFlow 11s ease-in-out infini
   text-shadow:0 0 14px rgba(232,195,122,.95);animation:sparkTwinkle 3.4s ease-in-out infinite}
 @keyframes sparkTwinkle{0%,100%{opacity:.15;transform:translateY(6px) scale(.7) rotate(0deg)}
   50%{opacity:1;transform:translateY(-9px) scale(1.25) rotate(35deg)}}
-.badges .badge{animation:badgeIn .9s cubic-bezier(.34,1.4,.4,1) both,badgeFloat 4.6s ease-in-out infinite}
-.badges .badge:nth-child(2){animation-delay:.7s,1.1s}
-.badges .badge:nth-child(3){animation-delay:.85s,1.9s}
+.badges .badge{animation:badgeIn .9s cubic-bezier(.34,1.4,.4,1) both,badgeFloat 4.6s ease-in-out 1.3s infinite}
+.badges .badge:nth-child(2){animation-delay:.48s,1.7s}
+.badges .badge:nth-child(3){animation-delay:.61s,2.2s}
 @keyframes badgeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
 .avatar-wrap{animation:avatarIn 1s cubic-bezier(.34,1.4,.4,1) .1s both,avatarFloat 5s ease-in-out 1.2s infinite}
 @keyframes avatarFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -526,18 +547,20 @@ header.top{background-size:190% 190%;animation:headerFlow 11s ease-in-out infini
 @keyframes emGlow{0%,100%{text-shadow:0 0 0 rgba(232,67,127,0)}
   50%{text-shadow:0 3px 18px rgba(232,67,127,.45)}}
 @keyframes emShine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-.hero-photo img{animation:heroZoom 13s ease-in-out infinite alternate}
-@keyframes heroZoom{from{transform:scale(1.12) translateY(var(--py,0px))}
-  to{transform:scale(1.24) translateY(calc(var(--py,0px) - 10px))}}
+.hero-photo{animation:photoIn 1.05s cubic-bezier(.22,.8,.3,1) .3s both}
+@keyframes photoIn{from{transform:translateY(28px) scale(.985);filter:blur(12px)}to{transform:none;filter:blur(0)}}
+.hero-photo img{animation:heroZoom 11s ease-in-out infinite alternate}
+@keyframes heroZoom{from{transform:scale(1.08) translateY(var(--py,0px))}
+  to{transform:scale(1.2) translateY(calc(var(--py,0px) - 12px))}}
 .float-chip{position:absolute;top:16px;left:16px;z-index:2;color:#4a2c05;font-weight:700;font-size:13.5px;
   padding:8px 15px;border-radius:999px;background:linear-gradient(135deg,var(--gold2),var(--gold));
   box-shadow:0 12px 24px -8px rgba(0,0,0,.55);animation:chipFloat 3.8s ease-in-out infinite}
 @keyframes chipFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
-.promo .ph img{animation:promoZoom 11s ease-in-out infinite alternate}
+.promo .ph img{animation:promoZoom 9.5s ease-in-out infinite alternate}
 .promo:nth-child(2) .ph img{animation-delay:-3.5s}
 .promo:nth-child(3) .ph img{animation-delay:-7s}
-@keyframes promoZoom{from{transform:scale(1.1) translateY(var(--py,0px))}
-  to{transform:scale(1.22) translateY(calc(var(--py,0px) - 8px))}}
+@keyframes promoZoom{from{transform:scale(1.06) translateY(var(--py,0px))}
+  to{transform:scale(1.18) translateY(calc(var(--py,0px) - 10px))}}
 .item .chev svg{animation:chevBob 2.4s ease-in-out infinite}
 .item.open .chev svg{animation:none}
 @keyframes chevBob{0%,100%{transform:translateY(-1.5px)}50%{transform:translateY(2.5px)}}
@@ -547,11 +570,11 @@ header.top{background-size:190% 190%;animation:headerFlow 11s ease-in-out infini
 @keyframes lineFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 nav.bottom button.active svg{animation:iconBob 2.2s ease-in-out infinite}
 @keyframes iconBob{0%,100%{transform:scale(1.22) translateY(0)}50%{transform:scale(1.3) translateY(-3px)}}
-.note.in::before{animation-duration:4.2s}
+.note.in::before,.note.settled::before{animation-duration:4.2s}
 @media(prefers-reduced-motion:reduce){
-  .spark,.float-chip,.searchbar svg,.item .chev svg{display:none}
-  .marquee-track{animation-duration:55s}
-  .hero-photo img,.promo .ph img,header.top,.badges .badge,.avatar-wrap{animation:none}
+  /* as animações são a vitrine desta prévia e foram pedidas de volta:
+     elas continuam; só a rolagem suave é desligada */
+  html{scroll-behavior:auto}
 }
 </style>
 </head>
@@ -559,8 +582,13 @@ nav.bottom button.active svg{animation:iconBob 2.2s ease-in-out infinite}
 
 <div class="browser-banner" id="browserBanner" role="note">
   <div class="wrap">
-    <p>Você abriu esta página <b>dentro do WhatsApp</b> — pode agendar aqui mesmo: ao confirmar, abrimos a conversa do salão <b>direto no WhatsApp</b>, com a mensagem pronta.</p>
-    <button type="button" id="browserBannerClose" aria-label="Fechar aviso">
+    <p>Você abriu esta página <b>dentro do WhatsApp</b>. Pra ver certinho, abra no <b>Google Chrome</b>:</p>
+    <a class="chrome-btn" id="openChromeBtn" href="intent://riancristofnacimentodejesus-pixel.github.io/previas-sites/espaco-thais/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Friancristofnacimentodejesus-pixel.github.io%2Fprevias-sites%2Fespaco-thais%2F;end">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="M12 3h6.4M20.6 16.5l-3.2 5.5M3.4 16.5 8.4 8.4"/></svg>
+      Abrir no Chrome
+    </a>
+    <p class="chrome-fallback" id="chromeFallback">Se não abrir: toque em <b>⋮</b> (canto de cima da tela) e escolha <b>“Abrir no navegador”</b>.</p>
+    <button type="button" class="banner-close" id="browserBannerClose" aria-label="Fechar aviso">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
     </button>
   </div>
@@ -755,10 +783,35 @@ var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
    travam ("Não é possível abrir links nesta página"), então o
    agendamento abre o próprio WhatsApp pelo esquema direto do app
    (whatsapp://send) — sem depender de link externo nenhum */
-var IN_WHATSAPP = /WhatsApp/i.test(navigator.userAgent || "");
-if(IN_WHATSAPP){
+var UA = navigator.userAgent || "";
+var IN_WHATSAPP = /WhatsApp/i.test(UA);
+/* O visualizador interno do WhatsApp no Android nem sempre se
+   identifica no UA: ele também aparece como WebView ("; wv)").
+   Só nesses dois casos o botão "Abrir no Chrome" aparece (intent
+   Android pra URL pública). No Chrome de verdade — inclusive
+   abrindo o arquivo HTML baixado (file:) — o banner não aparece. */
+var IN_ANDROID_WEBVIEW = /Android/i.test(UA) && /;\s*wv\)/i.test(UA);
+if(IN_WHATSAPP || IN_ANDROID_WEBVIEW){
   var browserBanner = document.getElementById("browserBanner");
+  var chromeBtn = document.getElementById("openChromeBtn");
+  var chromeFallback = document.getElementById("chromeFallback");
   browserBanner.classList.add("show");
+  /* intent:// só existe no Android; fora dele, o botão aponta pra
+     URL pública normal e vale a instrução ⋮ > Abrir no navegador */
+  if(!/Android/i.test(UA)){
+    chromeBtn.setAttribute("href",
+      "https://riancristofnacimentodejesus-pixel.github.io/previas-sites/espaco-thais/");
+  }
+  chromeBtn.addEventListener("click",function(){
+    /* se continuar nesta página, o intent não abriu: destaca a
+       instrução de reserva em vez de deixar a pessoa no escuro */
+    setTimeout(function(){
+      if(!document.hidden){
+        chromeFallback.classList.add("attention");
+        chromeFallback.scrollIntoView({block:"center",behavior:"smooth"});
+      }
+    },1800);
+  });
   document.getElementById("browserBannerClose").addEventListener("click",function(){
     browserBanner.classList.remove("show");
   });
@@ -899,7 +952,7 @@ document.addEventListener("click",function(e){
   if(exp){
     var extras = document.querySelectorAll(".extra-"+exp.dataset.expand);
     var showing = extras.length && !extras[0].classList.contains("hidden-item");
-    extras.forEach(function(x){x.classList.toggle("hidden-item",showing);x.classList.add("in");});
+    extras.forEach(function(x){x.classList.toggle("hidden-item",showing);if(!showing)popIn(x);});
     exp.textContent = showing ? "Ver todos ("+document.querySelectorAll("#"+exp.dataset.expand+" .item").length+")" : "Ver menos";
     return;
   }
@@ -920,7 +973,7 @@ searchInput.addEventListener("input",function(){
   var found = 0;
   document.querySelectorAll(".item").forEach(function(card){
     var hit = !q || norm(card.dataset.search).indexOf(q) > -1;
-    if(q){card.classList.toggle("hidden-item",!hit); if(hit){found++;card.classList.add("in");}}
+    if(q){card.classList.toggle("hidden-item",!hit); if(hit){found++;card.classList.remove("in");card.classList.add("settled");}}
   });
   CATS.forEach(function(cat){
     var sec = document.getElementById(cat.id);
@@ -966,7 +1019,7 @@ var pill = document.getElementById("pill");
 function movePill(btn){
   var prev = document.querySelector("nav.bottom button.active");
   navBtns.forEach(function(b){b.classList.toggle("active",b===btn);});
-  if(prev && prev !== btn && !REDUCED){
+  if(prev && prev !== btn){
     pill.classList.remove("moving"); void pill.offsetWidth; pill.classList.add("moving");
   }
   pill.style.left = btn.offsetLeft + "px";
@@ -1249,7 +1302,6 @@ finishBtn.addEventListener("click",function(){
 
 /* conquista: faíscas douradas antes de abrir o WhatsApp */
 function burstSparkles(){
-  if(REDUCED) return;
   for(var i=0;i<16;i++){
     var sp = document.createElement("span");
     sp.className = "sparkle" + (i%3===0 ? " rose" : "");
@@ -1261,49 +1313,78 @@ function burstSparkles(){
   }
 }
 
-/* entrada suave ao rolar: bloco por bloco, um depois do outro */
+/* entrada ao rolar: bloco por bloco, um depois do outro.
+   Nada nasce escondido: o bloco só ganha .in quando está chegando
+   na tela, e aí desembaça via animação CSS forwards (~1s), sem
+   depender de mais nada. Se o JS falhar, o conteúdo já está
+   visível e nítido do mesmo jeito. */
 var riseEls = Array.prototype.slice.call(document.querySelectorAll(".rise"));
 riseEls.forEach(function(el){
   var sibs = Array.prototype.filter.call(el.parentNode.children, function(c){
     return c.classList && c.classList.contains("rise");
   });
-  var delay = Math.min(sibs.indexOf(el), 3) * 130;
-  el.style.setProperty("--d", delay + "ms");
-  el.dataset.delay = delay;
+  el.style.setProperty("--d", Math.min(sibs.indexOf(el), 2) * 110 + "ms");
+  el.dataset.delay = Math.min(sibs.indexOf(el), 2) * 110;
 });
 function revealEl(el){
-  if(el.classList.contains("in")) return;
+  if(el.classList.contains("settled") || el.classList.contains("in")) return;
   el.classList.add("in");
-  setTimeout(function(){ el.classList.add("settled"); }, 1250 + (+el.dataset.delay||0));
+  setTimeout(function(){
+    el.classList.remove("in");
+    el.classList.add("settled");
+  }, 1000 + (+el.dataset.delay||0));
+}
+function popIn(el){
+  el.classList.remove("in");
+  el.classList.add("settled","pop");
+  setTimeout(function(){ el.classList.remove("pop"); }, 650);
 }
 function revealVisible(){
   var vh = window.innerHeight || document.documentElement.clientHeight;
   riseEls.forEach(function(el){
-    if(el.classList.contains("in")) return;
+    if(el.classList.contains("settled") || el.classList.contains("in")) return;
     var r = el.getBoundingClientRect();
-    if(r.top < vh * 1.02 && r.bottom > 0) revealEl(el);
+    /* dispara um pouquinho antes de entrar, pra animação ser vista */
+    if(r.top < vh * 1.08 && r.bottom > 0) revealEl(el);
   });
 }
-if(REDUCED || !("IntersectionObserver" in window)){
-  riseEls.forEach(revealEl);
-}else{
+(function(){
+  var vh = window.innerHeight || document.documentElement.clientHeight;
+  riseEls.forEach(function(el){
+    /* topo e foto do hero já têm entrada própria; item recolhido
+       ("ver todos") entra com pop quando é mostrado */
+    if(el.classList.contains("hidden-item") || el.classList.contains("hero-photo") ||
+       el.closest("header.top")){
+      el.classList.add("settled");
+    }
+  });
+  revealVisible();
+})();
+if("IntersectionObserver" in window){
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(en){
       if(en.isIntersecting){ revealEl(en.target); io.unobserve(en.target); }
     });
-  },{threshold:.05, rootMargin:"0px 0px 4% 0px"});
-  riseEls.forEach(function(el){ io.observe(el); });
+  },{threshold:0, rootMargin:"0px 0px 10% 0px"});
+  riseEls.forEach(function(el){
+    if(!el.classList.contains("settled") && !el.classList.contains("in")) io.observe(el);
+  });
 }
-/* plano B: confere na abertura e ao rolar, mesmo se o observador falhar */
-revealVisible();
 window.addEventListener("load", revealVisible);
 window.addEventListener("scroll", revealVisible, {passive:true});
+window.addEventListener("touchmove", revealVisible, {passive:true});
 window.addEventListener("resize", revealVisible);
-setTimeout(revealVisible, 700);
-setTimeout(revealVisible, 2200);
 document.addEventListener("visibilitychange", function(){
   if(!document.hidden) revealVisible();
 });
+/* conferência periódica por 1 minuto: só anima o que já chegou
+   perto da tela, então nunca rouba a entrada de quem vai rolar */
+var revealTicks = 0;
+var revealTimer = setInterval(function(){
+  revealVisible();
+  if(++revealTicks > 75 || !document.querySelector(".rise:not(.settled):not(.in)"))
+    clearInterval(revealTimer);
+}, 800);
 
 /* parallax leve nas fotos grandes */
 if(!REDUCED){
