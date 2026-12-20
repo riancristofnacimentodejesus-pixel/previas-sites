@@ -173,15 +173,38 @@ html.js:not(.anim-ok) .reveal{animation:revealSafety .55s ease 1.4s forwards}
   transition:transform .35s var(--ease),border-color .35s,box-shadow .35s;
 }
 .location-bar:hover{transform:translateY(-3px);border-color:var(--yellow);box-shadow:0 28px 56px rgba(0,0,0,.5)}
+/* pin estilo Google Maps: gota vermelha 3D, centro branco,
+   sombra elíptica no chão, anel pulsando e quique leve */
 .location-pin{
-  position:relative;flex:none;width:58px;height:58px;border-radius:50%;
-  display:grid;place-items:center;color:#fff;
-  background:radial-gradient(circle at 32% 28%,#ff6a3d,var(--red) 58%,#8f0f08);
-  box-shadow:0 14px 30px rgba(224,35,26,.45), inset 0 0 0 3px rgba(255,210,63,.8);
-  animation:pinBob 2.6s ease-in-out infinite;
+  position:relative;flex:none;width:50px;height:64px;
+  display:block;
+  filter:drop-shadow(0 10px 14px rgba(165,14,14,.4));
+  animation:pinBob 2.4s ease-in-out infinite;
+  transform-origin:50% 100%;
 }
-.location-pin::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,74,45,.65);opacity:0;animation:ringScale 2.2s ease-out infinite}
-@keyframes pinBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.location-pin .gpin{width:100%;height:100%;display:block;overflow:visible}
+.location-pin .gpin-shadow{transform-box:fill-box;transform-origin:center;animation:pinShadow 2.4s ease-in-out infinite}
+.location-pin::after{
+  content:"";position:absolute;left:50%;bottom:1px;width:46px;height:15px;
+  border:2.5px solid rgba(234,67,53,.75);border-radius:50%;
+  transform:translateX(-50%) scale(.45);opacity:0;pointer-events:none;
+  animation:pinRing 2.4s ease-out infinite;
+}
+@keyframes pinBob{
+  0%,100%{transform:translateY(0) scale(1,1)}
+  32%{transform:translateY(-8px) scale(.98,1.03)}
+  52%{transform:translateY(0) scale(1.05,.94)}
+  68%{transform:translateY(-3px) scale(1,1)}
+}
+@keyframes pinShadow{
+  0%,52%,100%{transform:scale(1);opacity:.38}
+  32%{transform:scale(.72);opacity:.2}
+}
+@keyframes pinRing{
+  0%,45%{transform:translateX(-50%) scale(.45);opacity:0}
+  55%{opacity:.85}
+  100%{transform:translateX(-50%) scale(1.55);opacity:0}
+}
 .location-text{flex:1;min-width:min(220px,100%)}
 .location-text small{display:block;font-size:11.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--cheese)}
 .location-text strong{display:block;font-family:"Bebas Neue","Arial Narrow",sans-serif;font-weight:400;font-size:clamp(26px,4vw,36px);line-height:1.02;letter-spacing:.03em;margin-top:3px}
@@ -197,7 +220,7 @@ html.js:not(.anim-ok) .reveal{animation:revealSafety .55s ease 1.4s forwards}
 .location-btn::after{content:"";position:absolute;top:0;left:0;width:50%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3s ease-in-out infinite}
 @media (max-width:560px){
   .location-bar{gap:13px;padding:16px}
-  .location-pin{width:50px;height:50px}
+  .location-pin{width:44px;height:56px}
   .location-btn{width:100%;justify-content:center}
 }
 
@@ -621,22 +644,29 @@ body.owner-on .post-del{display:grid}
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border-radius:34px;overflow:hidden;
   background:var(--card);border:1.5px solid rgba(255,184,0,.35);box-shadow:0 30px 66px rgba(0,0,0,.5);
 }
+/* mapa do Google Maps embutido; fundo claro com cara de mapa
+   enquanto carrega (internet lenta nao ve tela preta) */
 .where-map{
-  position:relative;min-height:340px;display:grid;place-items:center;overflow:hidden;
-  background:
-    radial-gradient(340px 240px at 50% 46%, rgba(255,184,0,.22), transparent 65%),
-    repeating-linear-gradient(0deg, rgba(255,246,234,.05) 0 1px, transparent 1px 54px),
-    repeating-linear-gradient(90deg, rgba(255,246,234,.05) 0 1px, transparent 1px 54px),
-    linear-gradient(150deg,#2b1509,#1c0d05);
+  position:relative;min-height:380px;overflow:hidden;background:#e9ede3;
+  background-image:
+    linear-gradient(90deg,transparent 0 118px,#fff 118px 140px,transparent 140px),
+    linear-gradient(0deg,transparent 0 96px,#fff 96px 118px,transparent 118px),
+    linear-gradient(90deg,transparent 0 318px,#fdd663 318px 348px,transparent 348px),
+    linear-gradient(0deg,transparent 0 238px,#fff 238px 262px,transparent 262px),
+    radial-gradient(190px 130px at 82% 18%,#bfe3b4 0 98%,transparent),
+    radial-gradient(220px 150px at 8% 88%,#cdeac0 0 98%,transparent),
+    linear-gradient(150deg,#eef0e6,#e2e8d8);
 }
-.where-map::before,.where-map::after{content:"";position:absolute;left:50%;top:46%;border-radius:50%;border:2px solid rgba(255,74,45,.45);transform:translate(-50%,-50%);animation:whereRing 3s ease-out infinite}
-.where-map::before{width:130px;height:130px}
-.where-map::after{width:130px;height:130px;animation-delay:1.5s}
-@keyframes whereRing{0%{transform:translate(-50%,-50%) scale(.45);opacity:.9}100%{transform:translate(-50%,-50%) scale(2.1);opacity:0}}
-.where-pin{position:relative;z-index:1;text-align:center;translate:0 calc(var(--wy,0px)*-.4)}
-.where-pin .location-pin{width:86px;height:86px;margin:0 auto}
-.where-pin strong{display:block;font-family:"Bebas Neue","Arial Narrow",sans-serif;font-weight:400;font-size:32px;letter-spacing:.04em;margin-top:16px;text-shadow:0 4px 18px rgba(0,0,0,.6)}
-.where-pin span{color:var(--muted);font-weight:800;font-size:14px}
+.where-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.where-map-label{
+  position:absolute;left:14px;top:14px;z-index:2;pointer-events:none;
+  display:flex;align-items:center;gap:9px;background:#fff;color:#202124;
+  border-radius:14px;padding:9px 14px 9px 10px;
+  box-shadow:0 6px 20px rgba(60,64,67,.35);
+  font-weight:800;font-size:14.5px;line-height:1.2;
+}
+.where-map-label small{display:block;color:#5f6368;font-weight:700;font-size:12px}
+.where-map-label .mini-pin{flex:none;width:24px;height:31px}
 .where-bd{padding:clamp(26px,4vw,42px);display:flex;flex-direction:column;justify-content:center}
 .where-bd h3{font-family:"Bebas Neue","Arial Narrow",sans-serif;font-weight:400;font-size:clamp(34px,4.5vw,48px);line-height:1;text-transform:uppercase}
 .where-bd h3 em{font-style:normal;color:var(--yellow)}
@@ -658,7 +688,7 @@ body.owner-on .post-del{display:grid}
   .feature-ph{min-height:270px;aspect-ratio:16/10}
   .feature-ph::after{background:linear-gradient(180deg,transparent 55%,rgba(39,20,10,.5))}
   .feed{grid-template-columns:1fr}
-  .where-map{min-height:290px}
+  .where-map{min-height:330px}
 }
 
 @media (max-width:880px){
@@ -705,7 +735,7 @@ body.doc-hidden *,body.doc-hidden *::before,body.doc-hidden *::after{animation-p
 .dot{animation:none;box-shadow:0 0 0 3px rgba(37,211,102,.25)}
 @media (pointer:coarse){
   /* no toque: sem parallax e com sombras menores, rolagem lisa */
-  .hero-photo .frame,.stamp,.price-tag,.spark,.feature-badge,.where-pin{translate:none}
+  .hero-photo .frame,.stamp,.price-tag,.spark,.feature-badge{translate:none}
   .hero-photo .frame{box-shadow:0 18px 40px rgba(0,0,0,.5)}
   .feature,.where{box-shadow:0 18px 40px rgba(0,0,0,.45)}
 }
@@ -717,7 +747,7 @@ body.doc-hidden *,body.doc-hidden *::before,body.doc-hidden *::after{animation-p
   .price,.feature-price,.feature-tags span{animation:none}
   .marquee-track{animation-duration:48s}
   .hero-photo img{animation-duration:32s}
-  .stamp,.price-tag,.badge,.location-pin,.spark,.step .n{animation-duration:9s}
+  .stamp,.price-tag,.badge,.location-pin,.location-pin::after,.location-pin .gpin-shadow,.spark,.step .n{animation-duration:9s}
   .sec-head h2 em::after{transform:scaleX(1)}
 }
 </style>
@@ -759,14 +789,28 @@ body.doc-hidden *,body.doc-hidden *::before,body.doc-hidden *::after{animation-p
 <main class="wrap">
   <div class="location-bar reveal reveal-left" id="localizacao">
     <span class="location-pin" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-7.2-5.9-7.2-11.3a7.2 7.2 0 0 1 14.4 0C19.2 15.6 12 21.5 12 21.5Z"/><circle cx="12" cy="10" r="2.8" fill="currentColor" stroke="none"/></svg>
+      <svg class="gpin" viewBox="0 0 64 80" focusable="false">
+        <defs>
+          <linearGradient id="pinGradA" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff6b5e"/><stop offset=".45" stop-color="#ea4335"/><stop offset="1" stop-color="#c5221f"/>
+          </linearGradient>
+          <radialGradient id="pinHoleA" cx=".38" cy=".32" r=".85">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dadce0"/>
+          </radialGradient>
+        </defs>
+        <ellipse class="gpin-shadow" cx="32" cy="74" rx="14" ry="4.2" fill="#000" opacity=".38"/>
+        <path d="M32 76C32 76 8 48.5 8 29a24 24 0 1 1 48 0C56 48.5 32 76 32 76Z" fill="url(#pinGradA)" stroke="#a50e0e" stroke-width="1.6"/>
+        <ellipse cx="21.5" cy="17" rx="9.5" ry="5.6" fill="#fff" opacity=".38" transform="rotate(-28 21.5 17)"/>
+        <circle cx="32" cy="29" r="10.6" fill="url(#pinHoleA)" stroke="rgba(0,0,0,.14)" stroke-width="1"/>
+        <circle cx="32" cy="29" r="10.6" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1" stroke-dasharray="20 47" stroke-linecap="round" transform="rotate(118 32 29)"/>
+      </svg>
     </span>
     <div class="location-text">
       <small>Onde fica</small>
       <strong>Itamaraju/BA</strong>
       <span>Toque para abrir no mapa.</span>
     </div>
-    <a class="location-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Pellegriny+Lanches+Itamaraju+BA" target="_blank" rel="noopener">
+    <a class="location-btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Pellegriny+Lanches+Itamaraju+BA" target="_blank" rel="noopener">
       Como chegar
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
     </a>
@@ -913,12 +957,15 @@ body.doc-hidden *,body.doc-hidden *::before,body.doc-hidden *::after{animation-p
       </div>
     </div>
     <div class="where reveal reveal-zoom">
-      <div class="where-map" aria-hidden="true">
-        <div class="where-pin">
-          <span class="location-pin">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-7.2-5.9-7.2-11.3a7.2 7.2 0 0 1 14.4 0C19.2 15.6 12 21.5 12 21.5Z"/><circle cx="12" cy="10" r="2.8" fill="currentColor" stroke="none"/></svg>
-          </span>
-          <strong>Itamaraju · BA</strong>
+      <div class="where-map">
+        <iframe title="Mapa — Pellegriny Lanches em Itamaraju/BA" src="https://maps.google.com/maps?q=Pellegriny%20Lanches%20Itamaraju%20BA&amp;z=15&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        <div class="where-map-label" aria-hidden="true">
+          <svg class="mini-pin" viewBox="0 0 64 80" focusable="false">
+            <path d="M32 76C32 76 8 48.5 8 29a24 24 0 1 1 48 0C56 48.5 32 76 32 76Z" fill="#ea4335" stroke="#a50e0e" stroke-width="2"/>
+            <ellipse cx="21.5" cy="17" rx="9.5" ry="5.6" fill="#fff" opacity=".38" transform="rotate(-28 21.5 17)"/>
+            <circle cx="32" cy="29" r="10.6" fill="#fff"/>
+          </svg>
+          <span>Pellegriny Lanches<small>Itamaraju · BA</small></span>
         </div>
       </div>
       <div class="where-bd">
@@ -926,7 +973,7 @@ body.doc-hidden *,body.doc-hidden *::before,body.doc-hidden *::after{animation-p
         <p>Toque abaixo para abrir no mapa do seu celular.</p>
         <ul class="where-list">
           <li>
-            <span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-7.2-5.9-7.2-11.3a7.2 7.2 0 0 1 14.4 0C19.2 15.6 12 21.5 12 21.5Z"/><circle cx="12" cy="10" r="2.8"/></svg></span>
+            <span class="ic"><svg width="19" height="24" viewBox="0 0 64 80" aria-hidden="true"><path d="M32 76C32 76 8 48.5 8 29a24 24 0 1 1 48 0C56 48.5 32 76 32 76Z" fill="#ea4335" stroke="#a50e0e" stroke-width="2.5"/><ellipse cx="21.5" cy="17" rx="9.5" ry="5.6" fill="#fff" opacity=".38" transform="rotate(-28 21.5 17)"/><circle cx="32" cy="29" r="10.6" fill="#fff"/></svg></span>
             <div><b>Localização</b><span>Itamaraju/BA</span></div>
           </li>
           <li>
@@ -943,7 +990,7 @@ body.doc-hidden *,body.doc-hidden *::before,body.doc-hidden *::after{animation-p
           </li>
         </ul>
         <div class="where-actions">
-          <a class="btn btn-red magnetic" href="https://www.google.com/maps/search/?api=1&amp;query=Pellegriny+Lanches+Itamaraju+BA" target="_blank" rel="noopener">Como chegar ↗</a>
+          <a class="btn btn-red magnetic" href="https://www.google.com/maps/dir/?api=1&amp;destination=Pellegriny+Lanches+Itamaraju+BA" target="_blank" rel="noopener">Como chegar ↗</a>
           <a class="btn btn-wa magnetic" id="waWhere" href="whatsapp://send?phone=5573998408084&amp;text=Ol%C3%A1%2C%20Pellegriny%20Lanches!%20Onde%20voc%C3%AAs%20ficam%3F">Perguntar no WhatsApp</a>
         </div>
       </div>
@@ -1191,11 +1238,13 @@ MENU.forEach(function(i){ byId[i.id]=i; });
 /* ── letreiro ── */
 var words = ["X-TUDO COMPLETÃO","PIZZA SAINDO DO FORNO","BATATA CHEDDAR E BACON","PEDIDO NO WHATSAPP","ITAMARAJU · BA"];
 var seq = words.map(function(w){ return "<span>"+w+" <b>★</b></span>"; }).join("");
-if(!document.getElementById("marquee").children.length) document.getElementById("marquee").innerHTML = seq + seq;
+var marqueeEl=document.getElementById("marquee");
+if(marqueeEl && !marqueeEl.children.length) marqueeEl.innerHTML = seq + seq;
 
 /* ── título palavra por palavra ── */
 var title = [["Bateu",""],["a",""],["fome?","hot"],["A gente","fire"],["resolve.",""]];
-if(!document.getElementById("headline").children.length) document.getElementById("headline").innerHTML = title.map(function(t,i){
+var headlineEl=document.getElementById("headline");
+if(headlineEl && !headlineEl.children.length) headlineEl.innerHTML = title.map(function(t,i){
   return '<span class="w"><i class="'+t[1]+'" style="animation-delay:'+(0.16+i*0.12)+'s">'+t[0]+'</i></span>';
 }).join(" ");
 
@@ -1716,7 +1765,6 @@ if(!REDUCED && window.matchMedia("(pointer:fine)").matches){
   var heroPhoto=document.querySelector(".hero-photo");
   var featurePh=document.querySelector(".feature-ph");
   var featureImg=featurePh?featurePh.querySelector("img"):null;
-  var whereMap=document.querySelector(".where-map");
   var parTick=false;
   function clampPar(v,lim){ return Math.max(-lim,Math.min(lim,v)); }
   function parallax(){
@@ -1731,11 +1779,6 @@ if(!REDUCED && window.matchMedia("(pointer:fine)").matches){
         featureImg.style.transform="translate3d(0,"+fy+"px,0) scale(1.18)";
         featurePh.style.setProperty("--fy",fy+"px");
       }
-    }
-    if(whereMap){
-      var wr=whereMap.getBoundingClientRect();
-      if(wr.bottom>0 && wr.top<vh)
-        whereMap.style.setProperty("--wy",clampPar((vh/2-(wr.top+wr.height/2))*.08,26)+"px");
     }
   }
   window.addEventListener("scroll",function(){
