@@ -303,6 +303,77 @@ label{font-weight:900;font-size:14px;letter-spacing:.04em}
 .site-footer nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
 .site-footer nav button{background:rgba(255,255,255,.1);color:#fff;font-weight:900;padding:10px 15px;border-radius:99px}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
+/* ===== computador: site largo de verdade (>=900px), celular intacto ===== */
+@media(min-width:900px){
+ #stage .scene{padding:76px max(48px,calc((100vw - 1200px)/2)) 150px}
+ #stage #appScroll{padding:28px max(48px,calc((100vw - 1200px)/2)) 124px}
+ #progress{left:max(48px,calc((100vw - 1200px)/2));right:max(48px,calc((100vw - 1200px)/2))}
+ #controls,#bottomnav{left:50%;right:auto;width:min(760px,calc(100vw - 96px));transform:translateX(-50%)}
+ #controls{animation:barUpDesk .9s var(--ease) 1s both}
+ @keyframes barUpDesk{from{transform:translate(-50%,130%)}to{transform:translate(-50%,0)}}
+ #btnSound{right:max(48px,calc((100vw - 1200px)/2));bottom:112px}
+ #badgeEx{right:max(48px,calc((100vw - 1200px)/2))}
+ #badgeOpen{left:max(48px,calc((100vw - 1200px)/2))}
+ /* intro larga */
+ #s1 h1{font-size:clamp(92px,9vw,148px)}
+ #s1 .flame{width:96px;height:96px}
+ #s1 .logo-name{font-size:32px;padding:14px 30px}
+ #s2{justify-content:center}
+ #s2 h2{font-size:clamp(84px,8vw,128px)}
+ #s2 .hero-wrap img{object-position:center 42%}
+ .price{font-size:56px}.cta{font-size:20px;padding:18px 32px}
+ #s3 h2,#s4 h2,#s7 h2{font-size:clamp(64px,6vw,92px)}
+ #s3 .combo{gap:18px}
+ #s3 .combo>.combo-card{height:min(54dvh,520px)!important}
+ #s3 .combo-side{gap:18px}
+ #s3 .combo-side .combo-card{height:calc((min(54dvh,520px) - 18px)/2)!important}
+ #s4{align-items:center;text-align:center}
+ #s4 .receipt{width:min(680px,100%);padding:28px 34px;text-align:left}
+ #s4 .cta{width:min(680px,100%)}
+ #s5 h2{font-size:clamp(84px,8vw,124px)}
+ .rider{width:min(58%,680px)}
+ #s6 h2{font-size:clamp(56px,5.4vw,84px)}
+ #s7{flex-direction:row;gap:56px;text-align:left;justify-content:center}
+ #s7 .hero-mini{width:320px;height:320px;flex:0 0 auto}
+ #s7 h2{margin-top:0!important}
+ /* site/app largo */
+ .app-head h2.shop-name{font-size:30px}
+ .app-head h2{font-size:44px}
+ #siteHero{margin:18px 0 10px;min-height:560px;border-radius:34px;align-items:center}
+ #siteHero img{object-position:72% 40%}
+ #siteHero .shade{background:linear-gradient(90deg,rgba(24,24,24,.92) 0%,rgba(24,24,24,.72) 42%,rgba(24,24,24,.08) 72%,transparent 100%)}
+ #siteHero .hero-copy{width:min(620px,56%);padding:48px 0 48px 52px}
+ #siteHero h1{font-size:clamp(76px,7vw,112px)}
+ #siteHero p{font-size:19px;max-width:500px;line-height:1.45}
+ .hero-price{font-size:44px}
+ .site-sec{margin:52px 0}
+ .sec-title{font-size:clamp(48px,4.6vw,68px)}
+ .combo-grid{gap:18px}
+ .combo-grid .combo-card{min-height:250px}
+ .combo-grid .combo-card.tall{min-height:518px}
+ .promo{min-height:340px;border-radius:30px}
+ .promo div{left:28px;right:auto;max-width:520px;padding:20px 24px}
+ .promo b{font-size:34px}
+ #searchWrap{max-width:640px}
+ #menuList{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+ #menuList .card{grid-template-columns:1fr;margin-bottom:0;padding:14px}
+ #menuList .card img{width:100%;height:190px;border-radius:18px}
+ #menuList .card h3{font-size:21px}
+ .about-card{padding:32px;font-size:17px}
+ .about-stats{gap:16px}.about-stats div{padding:20px 12px;font-size:14px}.about-stats b{font-size:28px}
+ .map-mini{height:420px}
+ .info-card{padding:24px 28px}
+ #secContato .link-btn{max-width:640px}
+ .site-footer{margin:56px 0 0;border-radius:30px 30px 0 0;padding:40px 32px 16px}
+ .view[data-view="sacola"],.view[data-view="dona"]{max-width:760px;margin:0 auto;width:100%}
+ .nav-btn{font-size:15px;padding:15px 2px}
+ #btnExplore{font-size:19px}
+}
+@media(min-width:900px) and (max-width:1100px){
+ #menuList{grid-template-columns:repeat(2,1fr)}
+ #siteHero .hero-copy{width:64%}
+}
 </style></head>
 <body>
 <main id="stage" aria-label="Site da Sua Hamburgueria, dados de exemplo editáveis">
