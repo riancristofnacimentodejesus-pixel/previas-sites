@@ -236,7 +236,7 @@ footer b{color:var(--green);font-family:"Caprasimo",serif;font-weight:400;font-s
 .pay{padding:11px 20px;border-radius:999px;text-align:center}
 .pay[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
 .pay:disabled{opacity:.35;cursor:not-allowed}
-.checkout-form{display:grid;gap:12px;margin-top:16px}
+.checkout-form{display:grid;gap:12px;margin-top:16px}.checkout-form [hidden]{display:none!important}
 .checkout-form label{font-weight:700;display:grid;gap:7px}
 .checkout-form input{width:100%}
 
@@ -1028,21 +1028,32 @@ button,.btn,input,textarea,select{font-family:var(--f-body)}
   <div class="drawer-bg" id="drawerBg"></div>
   <div class="drawer-panel" role="dialog" aria-label="Sua sacola">
     <button type="button" class="close-x" id="closeBag" aria-label="Fechar sacola">✕</button>
-    <h2>Sua sacola</h2>
+    <h2>Fechar pedido</h2>
     <div id="bagItems"></div>
     <div class="bag-total"><span>Total</span><span id="drawerTotal">R$ 0,00</span></div>
     <div class="checkout-form">
+      <b>Como você quer receber?</b>
+      <div class="pay-row" id="fulfillRow">
+        <button type="button" class="acomp fulfill" data-fulfill="Retirar no balcão" aria-pressed="true">Retirar no balcão</button>
+        <button type="button" class="acomp fulfill" data-fulfill="Entrega" aria-pressed="false">Entrega</button>
+      </div>
+      <label id="addrWrap" hidden>Endereço de entrega<input type="text" id="custAddr" placeholder="Rua, número, bairro" autocomplete="street-address"></label>
+      <b>Agendamento</b>
+      <div class="pay-row">
+        <button type="button" class="acomp sched" data-sched="O quanto antes" aria-pressed="true">O quanto antes</button>
+        <button type="button" class="acomp sched" data-sched="Horário marcado" aria-pressed="false">Marcar horário</button>
+      </div>
+      <label id="timeWrap" hidden>Horário (seg a sáb, 11h às 15h)<input type="time" id="custTime" min="11:00" max="15:00"></label>
       <label>Nome<input type="text" id="custName" placeholder="Seu nome" autocomplete="name"></label>
-      <label>Endereço<input type="text" id="custAddr" placeholder="Rua, número, bairro" autocomplete="street-address"></label>
       <b>Forma de pagamento</b>
       <div class="pay-row" id="payRow">
+        <button type="button" class="acomp pay" data-pay="Pix" aria-pressed="false">Pix</button>
         <button type="button" class="acomp pay" data-pay="Cartão" aria-pressed="false">Cartão</button>
         <button type="button" class="acomp pay" data-pay="Dinheiro" aria-pressed="false">Dinheiro</button>
-        <button type="button" class="acomp pay" data-pay="Pix" aria-pressed="false">Pix</button>
       </div>
       <small id="payNote" style="color:var(--muted)"></small>
     </div>
-    <p style="color:var(--muted);font-size:.88rem;margin-top:10px">A taxa de entrega e o horário são confirmados na conversa.</p>
+    <p style="color:var(--muted);font-size:.88rem;margin-top:10px">Taxa de entrega (se houver) e horário são confirmados na conversa.</p>
     <button type="button" class="btn btn-zap" id="checkout">Fechar pedido no WhatsApp</button><div class="warn" id="bagWarn" role="alert"></div>
   </div>
 </div>
@@ -1091,7 +1102,7 @@ var ACOMPS=[
 var ACOMPS_P=[ACOMPS[0],ACOMPS[4],ACOMPS[2],ACOMPS[3],{name:"Salada de Alface e Tomate",img:IMG.salada}];
 var SALADS=[{name:"Não quero Salada",img:null},{name:"Purê de Batata",img:IMG.pure},{name:"Salada de Alface e Tomate",img:IMG.salada}];
 var state={size:SIZES[1],proteins:[],acomps:[],salads:[],qty:1};
-var bag=[],pay=null,addedSig=null;
+var bag=[],pay=null,addedSig=null,fulfill="Retirar no balcão",sched="O quanto antes";
 function money(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
 function el(id){return document.getElementById(id);}
 function syncPressed(box,names){box.querySelectorAll("button[data-name]").forEach(function(b){b.setAttribute("aria-pressed",names.indexOf(b.dataset.name)>-1?"true":"false");});}
@@ -1255,10 +1266,7 @@ function renderBag(){
  if(!bag.length)box.innerHTML="<p class='empty'>Sua sacola está vazia. Monte uma marmita ali em cima!</p>";
  bag.forEach(function(item,idx){
   var d=document.createElement("div");d.className="bag-item";
-  var desc=item.acomps.join(", ")+(item.salads.length?" · Salada: "+item.salads.join(", "):"");
-  d.innerHTML="<img src='"+item.img+"' alt=''><div><b>"+item.qty+"× "+item.size.label+" — "+item.proteins.join(" + ")+"</b><p></p>"+(item.obs?"<p class='obs-line'></p>":"")+"<p><b style='color:var(--terra-d)'>"+money(item.unit*item.qty)+"</b></p></div>";
-  d.querySelector("p").textContent=desc;
-  if(item.obs)d.querySelector(".obs-line").textContent="Obs.: "+item.obs;
+  d.innerHTML="<div><b>"+item.qty+"× "+item.size.label+"</b></div><b style='color:var(--terra-d);margin-left:auto'>"+money(item.unit*item.qty)+"</b>";
   var rm=document.createElement("button");rm.type="button";rm.className="rm";rm.textContent="Remover";
   rm.addEventListener("click",function(){bag.splice(idx,1);renderBag();});
   d.appendChild(rm);box.appendChild(d);
@@ -1274,12 +1282,15 @@ function renderBag(){
 document.querySelectorAll(".pay").forEach(function(b){
  b.addEventListener("click",function(){pay=b.dataset.pay;document.querySelectorAll(".pay").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});el("bagWarn").classList.remove("show");});
 });
+document.querySelectorAll(".fulfill").forEach(function(b){b.addEventListener("click",function(){fulfill=b.dataset.fulfill;document.querySelectorAll(".fulfill").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});el("addrWrap").hidden=fulfill!=="Entrega";el("bagWarn").classList.remove("show");});});
+document.querySelectorAll(".sched").forEach(function(b){b.addEventListener("click",function(){sched=b.dataset.sched;document.querySelectorAll(".sched").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});el("timeWrap").hidden=sched!=="Horário marcado";el("bagWarn").classList.remove("show");});});
 el("checkout").addEventListener("click",function(){
  var w=el("bagWarn"),name=el("custName").value.trim(),addr=el("custAddr").value.trim();
  function fail(m){w.textContent=m;w.classList.add("show");}
  if(!bag.length)return fail("Sua sacola está vazia. Monte uma marmita primeiro.");
  if(!name)return fail("Coloca seu nome pra fechar o pedido.");
- if(!addr)return fail("Coloca o endereço de entrega.");
+ if(fulfill==="Entrega"&&!addr)return fail("Coloca o endereço de entrega.");
+ var time=el("custTime").value;if(sched==="Horário marcado"&&!time)return fail("Escolhe o horário do agendamento.");
  if(!pay)return fail("Escolhe a forma de pagamento: cartão, dinheiro ou Pix.");
  w.classList.remove("show");
  var lines=["Olá, Rural Marmitas! Quero fazer um pedido:",""];
@@ -1290,7 +1301,7 @@ el("checkout").addEventListener("click",function(){
   if(item.obs)lines.push("   Obs.: "+item.obs);
   lines.push("   "+money(item.unit*item.qty));
  });
- lines.push("","Total: "+money(bagTotal()),"Nome: "+name,"Endereço: "+addr,"Pagamento: "+pay);
+ lines.push("","Total: "+money(bagTotal()),"Nome: "+name,fulfill==="Entrega"?"Entrega — Endereço: "+addr:"Retirar no balcão na Rural","Agendamento: "+(sched==="Horário marcado"?time:sched),"Pagamento: "+pay);
  window.open("https://wa.me/"+WHATS+"?text="+encodeURIComponent(lines.join("\n")),"_blank","noopener");
 });
 var pullBagBtn=el("pullBagBtn");if(pullBagBtn)pullBagBtn.addEventListener("click",function(){el("priceSheetClose").click();setTimeout(function(){el("drawer").classList.add("open");el("drawer").setAttribute("aria-hidden","false");},620);});
