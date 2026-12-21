@@ -23,7 +23,7 @@
 <meta name="description" content="Marmita P R$15, Média 1 proteína R$20, Grande 2 proteínas R$25 ou 3 proteínas R$28 em Eunápolis/BA. Delivery, pacotes para empresas e pedido pelo WhatsApp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..900;1,9..144,600..900&family=Archivo:wght@500;600;700;800;900&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#fff7e8; --surface:#fffdf7; --ink:#22301f; --muted:#5d6b57;
@@ -340,6 +340,129 @@ footer{padding-bottom:26px}
 @media(max-width:480px){.bottomnav button{padding:10px 12px;font-size:.8rem;gap:5px}.bottomnav{padding:6px}}
 @media(prefers-reduced-motion:reduce){.hero h1 .w,.hero .eyebrow,.hero .sub,.hero-ctas,.hero .chips{opacity:1;filter:none;transform:none}
  .bottomnav{transition:none}.marquee-track{animation:none}}
+
+/* ===== RURAL IDENTIDADE VERMELHA (correção Ryan 21/12) =====
+   Base pública: logo verde-escuro/dourado/creme, flyers verde+amarelo,
+   toalha xadrez vermelha/branca nos posts. Direção do Ryan: vermelho dominante.
+   Sistema: vermelho panela + creme + dourado milho + verde folha (acento logo) */
+:root{--bg:#fff6e9;--surface:#fffdf6;--ink:#2b1208;--muted:#7a5a4a;
+ --red:#b31217;--red-d:#7a0a10;--red-deep:#4d050a;--gold:#e8a317;--gold-l:#ffc53d;
+ --green:#14401f;--green2:#1e5c2e;--terra:#b31217;--terra-d:#8c0e13;--milho:#ffc53d;
+ --line:#f0dcc0;--chip:#ffeeda;--shadow:0 24px 50px rgba(77,5,10,.18)}
+@media(prefers-color-scheme:dark){:root{--bg:#1c0708;--surface:#2a0d0e;--ink:#fff1dc;--muted:#d8b49a;--line:#4a1d1a;--chip:#3a1414;--green:#7fc98f}}
+body{font-family:"Archivo",system-ui,sans-serif;background:
+ radial-gradient(1000px 520px at 90% -100px,rgba(255,197,61,.28),transparent 60%),
+ radial-gradient(820px 520px at -140px 380px,rgba(179,18,23,.16),transparent 62%),var(--bg)}
+h1,h2,h3,.logo,footer b,.hero-badge b,.marquee-track{font-family:"Fraunces",Georgia,serif}
+::selection{background:var(--red);color:#fff6e9}
+/* topo vermelho panela */
+.topbar{background:linear-gradient(180deg,#8c0e13,#6d080e);border-bottom:3px solid var(--gold);backdrop-filter:none}
+.logo{color:#fff6e9;font-weight:900;font-size:1.45rem;letter-spacing:-.01em}
+.logo small{color:var(--gold-l);font-family:"Archivo";letter-spacing:.18em}
+.logo-mark{width:52px;height:52px;border-radius:50%;background:none;overflow:hidden;border:2.5px solid var(--gold);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.logo-mark img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.seal{color:#fff6e9;border-color:var(--gold-l);background:rgba(255,197,61,.14)}
+.top-cta{background:var(--gold);color:#4d050a;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+/* hero */
+.eyebrow{color:var(--red);letter-spacing:.16em}
+.eyebrow::before{background:var(--gold);width:34px;height:4px}
+.hero h1{color:var(--red-deep);font-weight:900;letter-spacing:-.025em;font-size:clamp(2.9rem,8.5vw,5.2rem);line-height:.98}
+@media(prefers-color-scheme:dark){.hero h1{color:#fff1dc}}
+.hero h1 em{color:var(--red);font-style:italic;position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.14em;border-radius:99px;background:var(--gold);z-index:-1;opacity:.85}
+.hero .sub{font-size:1.13rem;font-weight:600;color:var(--muted)}
+.hero .sub b,.price-num{color:var(--red)}
+.btn{font-weight:900;letter-spacing:.01em}
+.btn-terra{background:linear-gradient(180deg,#d1171e,#9c0d13);box-shadow:0 14px 30px rgba(179,18,23,.42)}
+.btn-ghost{color:var(--green);border-color:var(--green);background:rgba(255,253,246,.7)}
+.chip{background:#fff;border:1.5px solid var(--line);color:#5a2413;box-shadow:0 6px 16px rgba(77,5,10,.07)}
+@media(prefers-color-scheme:dark){.chip{background:var(--chip);color:var(--ink)}}
+.hero-media .frame{border:6px solid #fff;outline:2px solid var(--gold);border-radius:36px;box-shadow:0 36px 80px rgba(77,5,10,.35)}
+.hero-media img{filter:saturate(1.18) contrast(1.05)}
+.hero-badge{border:2px solid var(--gold);border-radius:20px}
+.hero-badge b{color:var(--red-d);font-weight:900;font-size:1.2rem}
+/* xadrez vermelho/branco — assinatura dos posts */
+.marquee{background:repeating-conic-gradient(#b31217 0 25%,#fff6e9 0 50%) 0 0/28px 28px;padding:10px 0;box-shadow:0 18px 40px rgba(122,10,16,.35)}
+.marquee-track{background:var(--red-deep);color:#fff6e9;font-weight:800;font-size:1.12rem;padding:13px 0}
+.marquee-track b{color:var(--gold-l);font-weight:900;font-variant-numeric:tabular-nums}
+/* passos numerados grandes */
+.step{border:2px solid var(--line);border-top:6px solid var(--gold)}
+.step-n{font-family:"Fraunces",serif;font-weight:900;font-size:3rem;color:var(--red);-webkit-text-stroke:0;text-shadow:2.5px 2.5px 0 var(--gold-l)}
+.step b{font-family:"Fraunces",serif;font-size:1.22rem;color:var(--red-deep)}
+@media(prefers-color-scheme:dark){.step b{color:#fff1dc}}
+section{padding-top:78px}
+.sec-head h2{color:var(--red-deep);font-weight:900;letter-spacing:-.02em;font-size:clamp(2.2rem,5.5vw,3.4rem);line-height:1}
+@media(prefers-color-scheme:dark){.sec-head h2{color:#fff1dc}}
+.sec-head p{font-weight:600;font-size:1.05rem}
+/* montador */
+.builder{border:2px solid var(--line);border-radius:34px;background:linear-gradient(180deg,var(--surface),#fff8ec)}
+@media(prefers-color-scheme:dark){.builder{background:var(--surface)}}
+.bstep{border-bottom:2px dashed #ecc9a3}
+.bstep h3{color:var(--red-d);font-weight:900;font-size:1.55rem;letter-spacing:-.01em}
+.bstep h3 .hint{font-family:"Archivo";color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-size:.72rem}
+.searchbox{border-color:#ecc9a3;background:#fff}
+@media(prefers-color-scheme:dark){.searchbox{background:var(--bg)}}
+.searchbox:focus-within{border-color:var(--red);box-shadow:0 14px 32px rgba(179,18,23,.2)}
+/* TAMANHOS: preço dominante, número com caráter */
+.size{border:2.5px solid var(--line);border-radius:24px;background:#fff;padding:22px 10px 18px;position:relative;overflow:hidden}
+@media(prefers-color-scheme:dark){.size{background:var(--bg)}}
+.size::before{content:"";position:absolute;inset:0 0 auto;height:8px;background:linear-gradient(90deg,var(--red),var(--gold))}
+.size b{font-family:"Fraunces",serif;font-weight:900;font-size:3.1rem;color:var(--red-deep);letter-spacing:-.03em}
+@media(prefers-color-scheme:dark){.size b{color:#fff1dc}}
+.size span{font-size:.86rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.size .price{font-family:"Fraunces",serif;font-weight:900;font-size:2rem;color:var(--red);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.05}
+.size .desc{text-transform:none;letter-spacing:0;font-size:.82rem}
+.size[aria-pressed="true"]{border-color:var(--red);background:linear-gradient(180deg,#fff1dc,#ffe3c2);box-shadow:0 18px 38px rgba(179,18,23,.28);transform:translateY(-4px) scale(1.02)}
+.size[aria-pressed="true"] .price{color:var(--red-d)}
+/* cards foto */
+.protein,.acomp{border:2.5px solid var(--line);border-radius:22px;background:#fff}
+@media(prefers-color-scheme:dark){.protein,.acomp{background:var(--bg)}}
+.protein img,.acomp img,.card img{filter:saturate(1.16) contrast(1.04)}
+.protein span,.acomp span{font-weight:900;font-size:.96rem;color:#3d1709}
+@media(prefers-color-scheme:dark){.protein span,.acomp span{color:var(--ink)}}
+.protein[aria-pressed="true"],.acomp[aria-pressed="true"]{border-color:var(--red);background:#fff0da;box-shadow:0 16px 34px rgba(179,18,23,.3)}
+.protein[aria-pressed="true"] span::after,.acomp[aria-pressed="true"] span::after{content:" ✓";color:var(--red);font-size:1.1em}
+.counter{border:2px solid var(--line);background:#fff}
+.counter button{background:var(--red);color:#fff;font-family:"Fraunces",serif}
+.counter b{font-family:"Fraunces",serif;font-weight:900;font-size:1.5rem;color:var(--red-d);font-variant-numeric:tabular-nums}
+select,input[type="text"],textarea{border:2px solid var(--line);background:#fff;font-weight:700}
+@media(prefers-color-scheme:dark){select,input[type="text"],textarea,.counter{background:var(--bg)}}
+/* resumo vermelho profundo, total gigante dourado */
+.summary{background:linear-gradient(135deg,#8c0e13,#4d050a);border:2px solid var(--gold);border-radius:26px;box-shadow:0 24px 50px rgba(77,5,10,.4)}
+.summary .total{font-family:"Fraunces",serif;font-weight:900;font-size:3.2rem;color:var(--gold-l);letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.summary .btn{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#4d050a;font-size:1.12rem}
+.warn{border-color:var(--red);color:var(--red-d);background:#ffe9e2}
+/* acompanhamentos / empresas / infos por seção */
+.card{border:2px solid var(--line);border-bottom:6px solid var(--red)}
+.card h3{color:var(--red-d);font-weight:900;font-size:1.45rem}
+.empresas{background:linear-gradient(135deg,#14401f,#0b2a14);border:3px solid var(--gold);border-radius:34px}
+.empresas h2{font-weight:900;letter-spacing:-.02em}
+.empresas .eyebrow{color:var(--gold-l)}
+.empresas li::before{color:var(--gold-l)}
+.btn-zap{background:linear-gradient(180deg,#2fbf71,#1e8c4c)}
+.info{border:2px solid var(--line);border-left:8px solid var(--red)}
+.info b{font-family:"Fraunces",serif;font-size:1.25rem;color:var(--red-deep)}
+@media(prefers-color-scheme:dark){.info b{color:#fff1dc}}
+.info a{color:var(--red)}
+footer{background:var(--red-deep);color:#f5d9b8;margin-top:70px;padding:36px 0 30px;border-top:4px solid var(--gold)}
+footer b{color:var(--gold-l);font-weight:900;font-size:1.7rem}
+/* sacola / drawer / nav */
+.bagbar{background:linear-gradient(135deg,#8c0e13,#4d050a)!important;border:2px solid var(--gold)}
+.bagbar b{font-family:"Fraunces",serif;font-size:1.15rem}
+.bagbar small{font-family:"Fraunces",serif;font-weight:900;color:var(--gold-l);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.bagbar .btn{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#4d050a}
+.drawer-panel{border-top:6px solid var(--red)}
+.drawer-panel h2{color:var(--red-d);font-weight:900;font-size:2rem}
+.bag-total{font-family:"Fraunces",serif;font-size:1.4rem}
+.bag-total span:last-child{color:var(--red);font-weight:900;font-variant-numeric:tabular-nums}
+.pay[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.bottomnav{background:rgba(255,246,233,.78);border:1.5px solid rgba(232,163,23,.75)}
+.bottomnav .pill{background:linear-gradient(180deg,#d1171e,#9c0d13);box-shadow:0 10px 24px rgba(179,18,23,.45)}
+.bottomnav button{color:#5a2413}
+.bottomnav button.on{color:#fff6e9}
+.nav-badge{background:var(--gold-l);color:#4d050a;font-variant-numeric:tabular-nums}
+.toast{background:var(--red-deep);color:#fff6e9;border:1.5px solid var(--gold)}
+.script{font-family:"Caveat",cursive;color:var(--red);font-size:1.6rem;line-height:1}
 </style>
 </head>
 <body>
@@ -347,9 +470,7 @@ footer{padding-bottom:26px}
 <header class="topbar">
   <div class="topbar-in">
     <div class="logo">
-      <span class="logo-mark" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 21c-4.5-2.6-7-6-7-10V5.5C5 4.7 5.7 4 6.5 4H12v17Z" fill="#f2b705"/><path d="M12 21c4.5-2.6 7-6 7-10V5.5C19 4.7 18.3 4 17.5 4H12v17Z" fill="#7fc98f"/><path d="M12 21V4" stroke="#1e4d2b" stroke-width="1.6"/></svg>
-      </span>
+      <span class="logo-mark"><img src="data:image/jpeg;base64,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" alt="Logo Restaurante Rural Marmitas"></span>
       <span>Rural Marmitas<small>Eunápolis · BA</small></span>
     </div>
     <span class="seal">Prévia</span>
@@ -362,9 +483,9 @@ footer{padding-bottom:26px}
   <div class="hero wrap">
     <div class="hero-grid">
       <div class="reveal in">
-        <span class="eyebrow">Comida caseira · Delivery</span>
+        <span class="eyebrow">Restaurante Rural Marmitas · Delivery</span>
         <h1>Almoço com gosto de <em>casa de vó</em>, sem sair do lugar.</h1>
-        <p class="sub">Cardápio do dia 20/12/2026: Marmita P por R$15, Média com 1 proteína por R$20, Grande com 2 proteínas por R$25 ou 3 proteínas por R$28. Você escolhe acompanhamentos, proteína e salada — a gente monta e entrega quentinha.</p>
+        <p class="sub">Cardápio do dia 20/12/2026: Marmita P por <b>R$15</b>, Média com 1 proteína por <b>R$20</b>, Grande com 2 proteínas por <b>R$25</b> ou 3 proteínas por <b>R$28</b>. Você escolhe acompanhamentos, proteína e salada — a gente monta e entrega quentinha.</p>
         <div class="hero-ctas">
           <a class="btn btn-terra" href="#montar">Montar minha marmita</a>
           <a class="btn btn-ghost" href="#empresas">Pacotes para empresas</a>
