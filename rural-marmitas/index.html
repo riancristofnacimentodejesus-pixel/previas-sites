@@ -684,6 +684,46 @@ footer::before{content:"";position:absolute;top:-24px;left:0;right:0;height:20px
 .sheet-cta{margin-top:11px;padding:12px 18px}
 .sheet-handle{padding:8px 0 3px}
 
+
+/* janelinha = o que a pessoa adicionou (Ryan 21/12): seleções + sacola + total ao vivo */
+.price-tab .tab-count{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--gold-l);color:#5a0a0e;font-size:.72rem;font-weight:900;place-items:center;line-height:1}
+.price-tab .tab-count.show{display:grid}
+.pull-sec{background:#fff;border:2px solid var(--line);border-radius:20px;padding:13px 15px;margin-bottom:10px;box-shadow:0 8px 20px rgba(77,5,10,.07);position:relative;overflow:hidden}
+.pull-sec::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,var(--red),var(--gold))}
+@media(prefers-color-scheme:dark){.pull-sec{background:#2a0d0e}}
+.pull-sec h3{font-family:"Fraunces",Georgia,serif;font-weight:900;font-size:1.12rem;color:var(--red-deep);margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+@media(prefers-color-scheme:dark){.pull-sec h3{color:#fff1dc}}
+.pull-sec h3 .amt{color:var(--red);font-size:1.25rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pull-group{margin:7px 0}
+.pull-group b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.pull-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pull-chip{background:#fff3dc;border:1.5px solid var(--gold);color:#5a2a08;font-weight:750;font-size:.86rem;border-radius:99px;padding:5px 11px}
+@media(prefers-color-scheme:dark){.pull-chip{background:#3d1710;color:#ffe9c4}}
+.pull-miss{color:var(--muted);font-weight:650;font-size:.88rem}
+.pull-item{padding:9px 0;border-top:1.5px dashed rgba(232,163,23,.55)}
+.pull-item:first-of-type{border-top:0;padding-top:2px}
+.pull-item .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.pull-item .row b{font-size:.98rem;line-height:1.3}
+.pull-item .row .amt{font-family:"Fraunces",Georgia,serif;font-weight:900;color:var(--red);font-size:1.2rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pull-item p{color:var(--muted);font-weight:600;font-size:.85rem;line-height:1.4;margin:3px 0 0}
+.pull-empty{text-align:center;padding:20px 14px 16px}
+.pull-empty .big{font-family:"Fraunces",Georgia,serif;font-weight:900;font-size:1.5rem;color:var(--red-deep);margin:0 0 6px}
+@media(prefers-color-scheme:dark){.pull-empty .big{color:#fff1dc}}
+.pull-empty p{color:var(--muted);font-weight:650;line-height:1.45;margin:0}
+.pull-total{background:linear-gradient(160deg,#8c0e13,#5a0a0e);color:#fff6e9;border-radius:20px;padding:14px 17px;margin-bottom:4px;box-shadow:0 16px 34px rgba(122,10,16,.35),inset 0 0 0 2px rgba(255,197,61,.4)}
+.pull-total .line{display:flex;justify-content:space-between;font-weight:700;font-size:.92rem;padding:2px 0;color:#ffe9c4}
+.pull-total .grand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1.5px dashed rgba(255,197,61,.6);margin-top:8px;padding-top:9px}
+.pull-total .grand span{font-weight:900;letter-spacing:.05em;text-transform:uppercase;font-size:.85rem}
+.pull-total .grand b{font-family:"Fraunces",Georgia,serif;font-weight:900;font-size:2.3rem;line-height:1;color:var(--gold-l);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pull-total .note{font-size:.8rem;font-weight:650;color:#ffd9a8;margin:6px 0 0;line-height:1.4}
+.pull-ref{text-align:center;color:var(--muted);font-weight:700;font-size:.82rem;margin:11px 4px 0;line-height:1.5}
+.pull-ref b{color:var(--red)}
+.pull-ctas{display:grid;gap:9px;margin-top:13px}
+.pull-ctas .sheet-cta{margin-top:0}
+.pull-bag-btn{display:none;width:100%}
+.pull-bag-btn.show{display:flex}
+@media(max-width:480px){.pull-total .grand b{font-size:2rem}.pull-sec{padding:11px 13px}}
+
 </style>
 </head>
 <body>
@@ -700,30 +740,23 @@ footer::before{content:"";position:absolute;top:-24px;left:0;right:0;height:20px
 </header>
 
 <!-- janelinha escondida de preços: puxe a aba da linha amarela -->
-<button class="price-tab" id="priceTab" type="button" aria-expanded="false" aria-controls="priceSheet" aria-label="Puxar para ver os preços das marmitas">
+<button class="price-tab" id="priceTab" type="button" aria-expanded="false" aria-controls="priceSheet" aria-label="Puxar para ver o que você adicionou e quanto fica">
   <span class="grip" aria-hidden="true"></span>
-  <span>Preços <span class="tab-arrow" aria-hidden="true">⌄</span></span>
+  <span>Seu pedido <span class="tab-arrow" aria-hidden="true">⌄</span></span><span class="tab-count" id="pullTabCount" aria-hidden="true">0</span>
 </button>
 <div class="price-sheet-wrap" id="priceSheetWrap" aria-hidden="true">
   <div class="price-sheet-bg" id="priceSheetBg"></div>
   <section class="price-sheet" id="priceSheet" role="dialog" aria-modal="true" aria-labelledby="priceSheetTitle">
-    <button class="sheet-close" id="priceSheetClose" type="button" aria-label="Fechar preços">×</button>
+    <button class="sheet-close" id="priceSheetClose" type="button" aria-label="Fechar seu pedido">×</button>
     <p class="sheet-kicker">puxou, abriu!</p>
-    <h2 id="priceSheetTitle">Quanto fica?</h2>
-    <p class="sheet-sub">Cardápio de 20/12/2026 · seg a sáb, 11h às 15h · delivery no WhatsApp</p>
-    <div class="price-rows">
-      <div class="price-row"><span class="sz">P</span><div class="what"><b>Marmita P</b><span>Até 1 carne: filé de frango empanado, ovo frito ou calabresa acebolada</span></div><span class="val"><small>R$</small>15</span></div>
-      <div class="price-row"><span class="sz">M</span><div class="what"><b>Média · 1 proteína</b><span>Você escolhe a proteína do dia</span></div><span class="val"><small>R$</small>20</span></div>
-      <div class="price-row"><span class="sz">G</span><div class="what"><b>Grande · 2 proteínas</b><span>Duas proteínas diferentes na mesma marmita</span></div><span class="val"><small>R$</small>25</span></div>
-      <div class="price-row"><span class="sz">G</span><div class="what"><b>Grande · 3 proteínas</b><span>Três proteínas diferentes, pra quem tá com fome de verdade</span></div><span class="val"><small>R$</small>28</span></div>
+    <h2 id="priceSheetTitle">O que você adicionou</h2>
+    <p class="sheet-sub">Atualiza sozinho conforme você monta — puxe de novo quando quiser conferir.</p>
+    <div id="pullLive" aria-live="polite"></div>
+    <p class="pull-ref">Referência de preços: <b>P R$15</b> · <b>M R$20</b> · <b>G 2 proteínas R$25</b> · <b>G 3 proteínas R$28</b><br>seg a sáb, 11h às 15h · delivery no WhatsApp</p>
+    <div class="pull-ctas">
+      <a class="btn btn-terra sheet-cta" id="priceSheetGo" href="#montar">Montar minha marmita</a>
+      <button class="btn btn-ghost pull-bag-btn" id="pullBagBtn" type="button">Ver sacola e fechar pedido</button>
     </div>
-    <ul class="sheet-rules">
-      <li><span><b>Proteínas do dia:</b> filé de frango empanado, frango a passarinho, bisteca acebolada, carne cozida, calabresa acebolada e ovo frito.</span></li>
-      <li><span><b>Acompanhamentos M/G (3 a 5):</b> arroz branco/integral com cenoura, feijão tropeiro/caldo, macarrão, macarrão alho e óleo, banana frita.</span></li>
-      <li><span><b>Salada (M/G, até 2):</b> purê de batata ou salada de alface e tomate — ou marca “não quero salada”.</span></li>
-      <li><span><b>Na P:</b> arroz branco, macarrão, feijão tropeiro/caldo e salada. P paga <b>dinheiro/Pix</b>; M/G também cartão.</span></li>
-    </ul>
-    <a class="btn btn-terra sheet-cta" id="priceSheetGo" href="#montar">Montar minha marmita</a>
     <div class="sheet-handle" id="priceSheetHandle" aria-hidden="true">
       <span class="grip"></span><span>puxe pra fechar</span>
     </div>
@@ -945,7 +978,7 @@ var ACOMPS=[
 var ACOMPS_P=[ACOMPS[0],ACOMPS[4],ACOMPS[2],ACOMPS[3],{name:"Salada de Alface e Tomate",img:IMG.salada}];
 var SALADS=[{name:"Não quero Salada",img:null},{name:"Purê de Batata",img:IMG.pure},{name:"Salada de Alface e Tomate",img:IMG.salada}];
 var state={size:SIZES[1],proteins:[],acomps:[],salads:[],qty:1};
-var bag=[],pay=null;
+var bag=[],pay=null,addedSig=null;
 function money(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
 function el(id){return document.getElementById(id);}
 function syncPressed(box,names){box.querySelectorAll("button[data-name]").forEach(function(b){b.setAttribute("aria-pressed",names.indexOf(b.dataset.name)>-1?"true":"false");});}
@@ -1025,7 +1058,7 @@ function describe(){
  if(!state.size.p)t+=" · Salada: "+(state.salads.length?state.salads.join(", "):"escolha até 2");
  return t;
 }
-function update(){el("summaryText").textContent=describe();el("summaryTotal").textContent=money(state.size.price*state.qty);}
+function update(){el("summaryText").textContent=describe();el("summaryTotal").textContent=money(state.size.price*state.qty);renderPull();}
 function showWarn(m){var w=el("warn");w.textContent=m;w.classList.add("show");}
 function hideWarn(){el("warn").classList.remove("show");}
 var toastTimer;
@@ -1038,8 +1071,58 @@ el("addBtn").addEventListener("click",function(){
  hideWarn();
  var prot=PROTEINS.filter(function(p){return p.name===state.proteins[0];})[0];
  bag.push({size:state.size,proteins:state.proteins.slice(),acomps:state.acomps.slice(),salads:state.salads.slice(),qty:state.qty,obs:el("obs").value.trim(),unit:state.size.price,img:prot?prot.img:""});
- el("obs").value="";renderBag();toast("Marmita adicionada à sacola ✓");
+ el("obs").value="";addedSig=pullSig();renderBag();toast("Marmita adicionada à sacola ✓");
 });
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function pullSig(){return JSON.stringify([state.size.id,state.proteins,state.acomps,state.salads,state.qty]);}
+function pullChips(names,miss){
+ if(!names.length)return "<span class='pull-miss'>"+miss+"</span>";
+ return "<span class='pull-chips'>"+names.map(function(n){return "<span class='pull-chip'>"+esc(n)+"</span>";}).join("")+"</span>";
+}
+function renderPull(){
+ var box=el("pullLive");if(!box)return;
+ var hasSel=state.proteins.length||state.acomps.length||state.salads.length;
+ var already=hasSel&&pullSig()===addedSig;
+ var curTotal=(hasSel&&!already)?state.size.price*state.qty:0;
+ var grand=bagTotal()+curTotal;
+ var badge=el("pullTabCount"),count=bagCount()+((hasSel&&!already)?state.qty:0);
+ if(badge){badge.textContent=count;badge.classList.toggle("show",count>0);}
+ var go=el("priceSheetGo");
+ if(go)go.textContent=!hasSel&&!bag.length?"Montar minha marmita":(hasSel&&!already?"Continuar montando":"Montar outra marmita");
+ var bagBtn=el("pullBagBtn");if(bagBtn)bagBtn.classList.toggle("show",bag.length>0);
+ if(!hasSel&&!bag.length){
+  box.innerHTML="<div class='pull-sec pull-empty'><p class='big'>Ainda nada por aqui</p>"+
+   "<p>Monte sua marmita escolhendo tamanho, proteína, acompanhamentos e salada. Tudo que você adicionar aparece aqui nesta janelinha, com o total.</p></div>";
+  return;
+ }
+ var h="";
+ if(hasSel&&!already){
+  h+="<section class='pull-sec'><h3><span>Montando agora · "+state.qty+"× "+esc(state.size.label)+"</span><span class='amt'>"+money(curTotal)+"</span></h3>";
+  h+="<div class='pull-group'><b>Proteína</b>"+pullChips(state.proteins,"ainda não escolheu a proteína")+"</div>";
+  h+="<div class='pull-group'><b>Acompanhamentos</b>"+pullChips(state.acomps,"ainda não escolheu os acompanhamentos")+"</div>";
+  if(!state.size.p)h+="<div class='pull-group'><b>Salada</b>"+pullChips(state.salads,"ainda não escolheu a salada")+"</div>";
+  h+="</section>";
+ }else if(already){
+  h+="<section class='pull-sec'><h3><span>Montando agora</span></h3><p class='pull-miss'>Essa marmita já foi pra sacola ✓ Mude alguma escolha pra montar outra.</p></section>";
+ }
+ h+="<section class='pull-sec'><h3><span>Na sacola</span>"+(bag.length?"<span class='amt'>"+money(bagTotal())+"</span>":"")+"</h3>";
+ if(!bag.length)h+="<p class='pull-miss'>Sacola vazia por enquanto. Quando você adicionar a marmita, ela aparece aqui.</p>";
+ bag.forEach(function(item){
+  var desc=item.acomps.join(", ")+(item.salads.length?" · Salada: "+item.salads.join(", "):"");
+  h+="<div class='pull-item'><div class='row'><b>"+item.qty+"× "+esc(item.size.label)+" — "+esc(item.proteins.join(" + "))+"</b><span class='amt'>"+money(item.unit*item.qty)+"</span></div>"+
+     "<p>"+esc(desc)+"</p>"+(item.obs?"<p>Obs.: "+esc(item.obs)+"</p>":"")+"</div>";
+ });
+ h+="</section>";
+ h+="<div class='pull-total'>";
+ if(bag.length)h+="<div class='line'><span>Sacola</span><span>"+money(bagTotal())+"</span></div>";
+ if(curTotal)h+="<div class='line'><span>Montando agora</span><span>"+money(curTotal)+"</span></div>";
+ h+="<div class='grand'><span>Quanto fica</span><b>"+money(grand)+"</b></div>";
+ if(curTotal&&bag.length)h+="<p class='note'>Total somando a sacola + a marmita que você ainda está montando.</p>";
+ else if(curTotal)h+="<p class='note'>Esse é o valor da marmita que você está montando. Adicione à sacola pra fechar o pedido.</p>";
+ h+="</div>";
+ box.innerHTML=h;
+}
 function bagTotal(){return bag.reduce(function(s,i){return s+i.unit*i.qty;},0);}
 function bagCount(){return bag.reduce(function(s,i){return s+i.qty;},0);}
 function renderBag(){
@@ -1065,7 +1148,7 @@ function renderBag(){
   b.disabled=dis;
   if(dis&&pay==="Cartão"){pay=null;b.setAttribute("aria-pressed","false");}
  });
- el("payNote").textContent=onlyP?"Marmita P: pagamento em dinheiro ou Pix.":"";
+ el("payNote").textContent=onlyP?"Marmita P: pagamento em dinheiro ou Pix.":"";renderPull();
 }
 document.querySelectorAll(".pay").forEach(function(b){
  b.addEventListener("click",function(){pay=b.dataset.pay;document.querySelectorAll(".pay").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});el("bagWarn").classList.remove("show");});
@@ -1089,7 +1172,8 @@ el("checkout").addEventListener("click",function(){
  lines.push("","Total: "+money(bagTotal()),"Nome: "+name,"Endereço: "+addr,"Pagamento: "+pay);
  window.open("https://wa.me/"+WHATS+"?text="+encodeURIComponent(lines.join("\n")),"_blank","noopener");
 });
-el("openBag").addEventListener("click",function(){el("drawer").classList.add("open");el("drawer").setAttribute("aria-hidden","false");});
+var pullBagBtn=el("pullBagBtn");if(pullBagBtn)pullBagBtn.addEventListener("click",function(){el("priceSheetClose").click();setTimeout(function(){el("drawer").classList.add("open");el("drawer").setAttribute("aria-hidden","false");},620);});
+ el("openBag").addEventListener("click",function(){el("drawer").classList.add("open");el("drawer").setAttribute("aria-hidden","false");});
 function closeDrawer(){el("drawer").classList.remove("open");el("drawer").setAttribute("aria-hidden","true");}
 el("closeBag").addEventListener("click",closeDrawer);
 el("drawerBg").addEventListener("click",closeDrawer);
