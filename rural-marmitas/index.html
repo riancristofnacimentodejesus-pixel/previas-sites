@@ -861,6 +861,31 @@ button,.btn,input,textarea,select{font-family:var(--f-body)}
 .checkout-form .timechips{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .checkout-form .timechip{min-height:48px;padding:10px 6px!important;border-radius:999px;font-variant-numeric:tabular-nums}
 @media(max-width:380px){.checkout-form .fulfill,.checkout-form .sched,.checkout-form .pay{font-size:.92rem;padding-inline:7px!important}}
+
+/* === Ryan 21/12: barra Sua marmita fininha + botão branco legível === */
+.btn-ghost{background:#fff6e9!important;color:#14401f!important;border:2px solid #14401f!important;box-shadow:0 8px 20px rgba(20,64,31,.18)}
+.btn-ghost:hover,.btn-ghost:active{background:#ffe9c4!important;color:#0b2a14!important;border-color:#0b2a14!important}
+/* auditoria creme/claro: texto escuro sempre, inclusive modo escuro */
+.size[aria-pressed="true"]{color:#3d1709!important}
+.size[aria-pressed="true"] b{color:#4d050a!important}
+.size[aria-pressed="true"] span,.size[aria-pressed="true"] .desc{color:#7a4a2a!important}
+.protein[aria-pressed="true"] span,.acomp[aria-pressed="true"] span{color:#3d1709!important}
+@media(max-width:759px){
+ .sticky-add{left:16px;right:16px;gap:8px;padding:6px 6px 6px 14px;border-radius:16px;
+  bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .sticky-add .sa-txt{display:flex;align-items:baseline;gap:8px;line-height:1}
+ .sticky-add .sa-txt small{display:inline;font-size:.58rem;letter-spacing:.1em;white-space:nowrap}
+ .sticky-add .sa-total{font-size:1.08rem;line-height:1}
+ .sticky-add button{min-height:38px;padding:7px 14px;border-radius:12px;font-size:.86rem;line-height:1.1;white-space:nowrap}
+ .toast{bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ footer{padding-bottom:150px}
+}
+@media(max-width:380px){
+ .sticky-add{left:12px;right:12px;padding-left:11px}
+ .sticky-add .sa-txt{gap:6px}.sticky-add .sa-txt small{font-size:.54rem}
+ .sticky-add .sa-total{font-size:1rem}
+ .sticky-add button{padding:7px 10px;font-size:.8rem}
+}
 </style>
 </head>
 <body>
@@ -1085,7 +1110,7 @@ button,.btn,input,textarea,select{font-family:var(--f-body)}
 
 <div class="sticky-add" id="stickyAddBar" role="region" aria-label="Adicionar marmita à sacola">
   <div class="sa-txt"><small>Sua marmita</small><span class="sa-total" id="stickyTotal">R$ 0,00</span></div>
-  <button type="button" id="stickyAddBtn">Adicionar<br>à sacola</button>
+  <button type="button" id="stickyAddBtn">Adicionar à sacola</button>
 </div>
 
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação">
