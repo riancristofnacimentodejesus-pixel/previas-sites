@@ -724,7 +724,7 @@ footer::before{content:"";position:absolute;top:-24px;left:0;right:0;height:20px
 .pull-bag-btn.show{display:flex}
 @media(max-width:480px){.pull-total .grand b{font-size:2rem}.pull-sec{padding:11px 13px}}
 
-</style>
+.pull-chip .kcal{font-weight:800;color:var(--terra-d);margin-left:5px;white-space:nowrap}.pull-kcal{font-size:.86rem;font-weight:700;color:var(--muted);margin-top:6px}.pull-total .kcal-line{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-weight:800;color:var(--terra-d)}</style>
 </head>
 <body>
 
@@ -1076,9 +1076,13 @@ el("addBtn").addEventListener("click",function(){
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function pullSig(){return JSON.stringify([state.size.id,state.proteins,state.acomps,state.salads,state.qty]);}
+/* Calorias estimadas por porção típica (base TACO/Unicamp, valores por 100g cozido) — só exibidas nesta janelinha */
+var KCAL={"Filé de Frango Empanado":265,"Frango a Passarinho":260,"Bisteca Acebolada":300,"Carne Cozida":233,"Calabresa Acebolada":260,"Ovo Frito":120,"Arroz Branco":192,"Arroz Integral com Cenoura":186,"Feijão Tropeiro":182,"Feijão Caldo":106,"Macarrão":188,"Macarrão Alho e Óleo":210,"Banana Frita":180,"Purê de Batata":110,"Salada de Alface e Tomate":15,"Não quero Salada":0};
+function kcalOf(names){return names.reduce(function(t,n){return t+(KCAL[n]||0);},0);}
+function kcalItem(it){return (kcalOf(it.proteins)+kcalOf(it.acomps)+kcalOf(it.salads))*it.qty;}
 function pullChips(names,miss){
  if(!names.length)return "<span class='pull-miss'>"+miss+"</span>";
- return "<span class='pull-chips'>"+names.map(function(n){return "<span class='pull-chip'>"+esc(n)+"</span>";}).join("")+"</span>";
+ return "<span class='pull-chips'>"+names.map(function(n){return "<span class='pull-chip'>"+esc(n)+"<span class='kcal'>~"+(KCAL[n]||0)+" kcal</span></span>";}).join("")+"</span>";
 }
 function renderPull(){
  var box=el("pullLive");if(!box)return;
@@ -1093,7 +1097,7 @@ function renderPull(){
  var bagBtn=el("pullBagBtn");if(bagBtn)bagBtn.classList.toggle("show",bag.length>0);
  if(!hasSel&&!bag.length){
   box.innerHTML="<div class='pull-sec pull-empty'><p class='big'>Ainda nada por aqui</p>"+
-   "<p>Monte sua marmita escolhendo tamanho, proteína, acompanhamentos e salada. Tudo que você adicionar aparece aqui nesta janelinha, com o total.</p></div>";
+   "<p>Monte sua marmita escolhendo tamanho, proteína, acompanhamentos e salada. Tudo que você adicionar aparece aqui nesta janelinha, com o total e as calorias estimadas de cada item.</p></div>";
   return;
  }
  var h="";
@@ -1102,6 +1106,7 @@ function renderPull(){
   h+="<div class='pull-group'><b>Proteína</b>"+pullChips(state.proteins,"ainda não escolheu a proteína")+"</div>";
   h+="<div class='pull-group'><b>Acompanhamentos</b>"+pullChips(state.acomps,"ainda não escolheu os acompanhamentos")+"</div>";
   if(!state.size.p)h+="<div class='pull-group'><b>Salada</b>"+pullChips(state.salads,"ainda não escolheu a salada")+"</div>";
+  h+="<p class='pull-kcal'>Calorias estimadas desta marmita: ~"+((kcalOf(state.proteins)+kcalOf(state.acomps)+kcalOf(state.salads))*state.qty)+" kcal</p>";
   h+="</section>";
  }else if(already){
   h+="<section class='pull-sec'><h3><span>Montando agora</span></h3><p class='pull-miss'>Essa marmita já foi pra sacola ✓ Mude alguma escolha pra montar outra.</p></section>";
@@ -1109,14 +1114,17 @@ function renderPull(){
  h+="<section class='pull-sec'><h3><span>Na sacola</span>"+(bag.length?"<span class='amt'>"+money(bagTotal())+"</span>":"")+"</h3>";
  if(!bag.length)h+="<p class='pull-miss'>Sacola vazia por enquanto. Quando você adicionar a marmita, ela aparece aqui.</p>";
  bag.forEach(function(item){
-  var desc=item.acomps.join(", ")+(item.salads.length?" · Salada: "+item.salads.join(", "):"");
-  h+="<div class='pull-item'><div class='row'><b>"+item.qty+"× "+esc(item.size.label)+" — "+esc(item.proteins.join(" + "))+"</b><span class='amt'>"+money(item.unit*item.qty)+"</span></div>"+
-     "<p>"+esc(desc)+"</p>"+(item.obs?"<p>Obs.: "+esc(item.obs)+"</p>":"")+"</div>";
+  h+="<div class='pull-item'><div class='row'><b>"+item.qty+"× "+esc(item.size.label)+"</b><span class='amt'>"+money(item.unit*item.qty)+"</span></div>"+
+     "<div class='pull-group'>"+pullChips(item.proteins.concat(item.acomps).concat(item.salads),"")+"</div>"+
+     "<p class='pull-kcal'>Calorias estimadas: ~"+kcalItem(item)+" kcal</p>"+(item.obs?"<p>Obs.: "+esc(item.obs)+"</p>":"")+"</div>";
  });
  h+="</section>";
  h+="<div class='pull-total'>";
  if(bag.length)h+="<div class='line'><span>Sacola</span><span>"+money(bagTotal())+"</span></div>";
  if(curTotal)h+="<div class='line'><span>Montando agora</span><span>"+money(curTotal)+"</span></div>";
+ var totalKcal=bag.reduce(function(t,i){return t+kcalItem(i);},0)+(curTotal?(kcalOf(state.proteins)+kcalOf(state.acomps)+kcalOf(state.salads))*state.qty:0);
+ h+="<div class='kcal-line'><span>Calorias estimadas no total</span><span>~"+totalKcal+" kcal</span></div>";
+ h+="<p class='note'>Calorias estimadas por porção típica (base TACO/Unicamp), não são valores oficiais da Rural — podem variar conforme o preparo do dia.</p>";
  h+="<div class='grand'><span>Quanto fica</span><b>"+money(grand)+"</b></div>";
  if(curTotal&&bag.length)h+="<p class='note'>Total somando a sacola + a marmita que você ainda está montando.</p>";
  else if(curTotal)h+="<p class='note'>Esse é o valor da marmita que você está montando. Adicione à sacola pra fechar o pedido.</p>";
