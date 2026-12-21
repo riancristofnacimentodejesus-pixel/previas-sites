@@ -463,6 +463,72 @@ footer b{color:var(--gold-l);font-weight:900;font-size:1.7rem}
 .nav-badge{background:var(--gold-l);color:#4d050a;font-variant-numeric:tabular-nums}
 .toast{background:var(--red-deep);color:#fff6e9;border:1.5px solid var(--gold)}
 .script{font-family:"Caveat",cursive;color:var(--red);font-size:1.6rem;line-height:1}
+
+/* === LIQUID GLASS NAV — mistura dos 4 estilos (Glass Lens + Hop + Liquid Notch + Name Pill) === */
+.bottomnav{
+  gap:2px;padding:7px 8px 10px;border-radius:999px;isolation:isolate;overflow:visible;
+  transform:translate(-50%,165%) scale(.92);opacity:0;
+  transition:transform 1.45s cubic-bezier(.16,.84,.24,1),opacity 1.15s ease;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,246,233,.26) 38%,rgba(255,255,255,.10) 58%,rgba(179,18,23,.16)),
+    linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.05) 55%,rgba(120,20,10,.10));
+  -webkit-backdrop-filter:blur(18px) saturate(1.9) brightness(1.09);
+  backdrop-filter:blur(18px) saturate(1.9) brightness(1.09);
+  border:1px solid rgba(255,255,255,.78);
+  box-shadow:
+    0 22px 48px rgba(90,10,8,.34),0 4px 14px rgba(90,10,8,.20),
+    inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.45),
+    inset 1px 0 0 rgba(255,255,255,.55),inset -1px 0 0 rgba(255,210,170,.35),
+    inset 0 10px 18px rgba(255,255,255,.28),inset 0 -12px 20px rgba(179,18,23,.12);
+}
+.bottomnav.up{transform:translate(-50%,0) scale(1);opacity:1}
+/* brilho especular + refração na borda inferior (não é blur puro) */
+.bottomnav::before{content:"";position:absolute;left:9%;right:9%;top:2px;height:46%;border-radius:999px;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.10) 78%,transparent);
+  filter:blur(.4px)}
+.bottomnav::after{content:"";position:absolute;left:6%;right:6%;bottom:1.5px;height:34%;border-radius:999px;z-index:0;pointer-events:none;
+  background:linear-gradient(0deg,rgba(255,190,120,.34),rgba(255,255,255,.05) 75%,transparent)}
+/* Glass Lens: bolha de vidro que expande em volta do ícone escolhido */
+.bottomnav .pill{top:6px;bottom:9px;z-index:1;border-radius:999px;will-change:left,width,transform;
+  background:
+    radial-gradient(120% 150% at 28% 12%,rgba(255,255,255,.85),rgba(255,255,255,.18) 42%,transparent 62%),
+    linear-gradient(160deg,rgba(255,90,70,.52),rgba(179,18,23,.72) 48%,rgba(124,8,14,.82));
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:
+    0 10px 24px rgba(179,18,23,.42),0 2px 8px rgba(90,10,8,.28),
+    inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -8px 14px rgba(70,0,4,.38),
+    inset 6px 0 12px rgba(255,255,255,.20),inset -6px 0 12px rgba(70,0,4,.22);
+  transition:none}
+.bottomnav .pill::before{content:"";position:absolute;left:10%;right:22%;top:3px;height:42%;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.06));pointer-events:none}
+.bottomnav .pill::after{content:"";position:absolute;left:14%;right:14%;bottom:2px;height:26%;border-radius:999px;
+  background:linear-gradient(0deg,rgba(255,205,140,.55),transparent);pointer-events:none}
+/* Liquid Notch: gotinha embaixo deslizando junto, com squash */
+.bottomnav .notch{position:absolute;bottom:2.5px;width:22px;height:6px;margin-left:-11px;border-radius:999px;z-index:1;pointer-events:none;will-change:left,transform;
+  background:radial-gradient(60% 120% at 50% 0,rgba(255,255,255,.95),rgba(255,120,90,.75) 55%,rgba(179,18,23,.9));
+  box-shadow:0 2px 7px rgba(179,18,23,.5),inset 0 1px 0 rgba(255,255,255,.9)}
+/* Name Pill: só o escolhido abre com nome; os outros ficam só ícone */
+.bottomnav button{position:relative;z-index:2;min-height:52px;padding:10px 13px;gap:0;color:#5a2413;
+  transition:color .35s ease,padding .55s cubic-bezier(.3,1.3,.35,1);-webkit-tap-highlight-color:transparent}
+.bottomnav button .lbl{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;
+  transform:translateX(-5px) scale(.92);transform-origin:left center;
+  transition:max-width .55s cubic-bezier(.3,1.3,.35,1),opacity .3s ease,transform .55s cubic-bezier(.3,1.3,.35,1),margin .55s cubic-bezier(.3,1.3,.35,1)}
+.bottomnav button.on{color:#fff6e9;padding:10px 18px}
+.bottomnav button.on .lbl{max-width:96px;opacity:1;transform:none;margin-left:7px}
+.bottomnav button svg{flex:none;transition:transform .5s cubic-bezier(.25,1.6,.4,1)}
+.bottomnav button.on svg{transform:translateY(-1px) scale(1.22)} /* lente "amplia" o ícone */
+.bottomnav button:active svg{transform:scale(.9)}
+.bottomnav button.on:active svg{transform:scale(1.05)}
+.bottomnav .nav-badge{position:absolute;top:3px;right:3px;z-index:3;box-shadow:0 2px 6px rgba(90,10,8,.35),inset 0 1px 0 rgba(255,255,255,.8)}
+@media (prefers-reduced-motion:reduce){.bottomnav,.bottomnav button,.bottomnav button .lbl,.bottomnav button svg{transition:none!important}}
+
+/* desmarcar: × visível no selecionado, toque direto */
+.protein,.acomp{position:relative;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.protein[aria-pressed="true"]::before,.acomp[aria-pressed="true"]::before{content:"×";position:absolute;top:8px;right:8px;z-index:3;
+ width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:900;line-height:1;
+ color:#fff;background:linear-gradient(180deg,#d1171e,#9c0d13);border:1.5px solid rgba(255,255,255,.9);
+ box-shadow:0 6px 16px rgba(179,18,23,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+.acomp.noimg[aria-pressed="true"]::before{top:50%;transform:translateY(-50%)}
 </style>
 </head>
 <body>
@@ -653,11 +719,11 @@ footer b{color:var(--gold-l);font-weight:900;font-size:1.7rem}
 
 
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação">
-  <span class="pill" id="navPill"></span>
-  <button type="button" data-go="top" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>Início</button>
-  <button type="button" data-go="montar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 10h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 10Z"/><path d="M4 10c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>Montar</button>
-  <button type="button" data-go="empresas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>Empresas</button>
-  <button type="button" data-go="sacola"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>Sacola<span class="nav-badge" id="navBadge">0</span></button>
+  <span class="pill" id="navPill" aria-hidden="true"></span><span class="notch" id="navNotch" aria-hidden="true"></span>
+  <button type="button" data-go="top" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg><span class="lbl">Início</span></button>
+  <button type="button" data-go="montar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 10h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 10Z"/><path d="M4 10c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg><span class="lbl">Montar</span></button>
+  <button type="button" data-go="empresas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg><span class="lbl">Empresas</span></button>
+  <button type="button" data-go="sacola"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><span class="lbl">Sacola</span><span class="nav-badge" id="navBadge">0</span></button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 
@@ -693,8 +759,9 @@ var state={size:SIZES[1],proteins:[],acomps:[],salads:[],qty:1};
 var bag=[],pay=null;
 function money(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
 function el(id){return document.getElementById(id);}
+function syncPressed(box,names){box.querySelectorAll("button[data-name]").forEach(function(b){b.setAttribute("aria-pressed",names.indexOf(b.dataset.name)>-1?"true":"false");});}
 function card(item,pressed,cb,noimg){
- var b=document.createElement("button");b.type="button";b.className="acomp"+(item.img?"":" noimg");
+ var b=document.createElement("button");b.type="button";b.className="acomp"+(item.img?"":" noimg");b.dataset.name=item.name;
  b.setAttribute("aria-pressed",pressed?"true":"false");
  b.innerHTML=(item.img?"<img src='"+item.img+"' alt='"+item.name+"' loading='lazy'>":"")+"<span>"+item.name+"</span>";
  b.addEventListener("click",function(){cb(b);});return b;
@@ -711,10 +778,10 @@ function renderSizes(){
 }
 function renderProteins(){
  var list=state.size.p?PROTEINS_P:PROTEINS;
- el("protHint").textContent=state.size.p?"escolha até 1 carne · fotos ilustrativas":("escolha "+state.size.prots+(state.size.prots>1?" proteínas diferentes":" proteína")+" · fotos ilustrativas");
+ el("protHint").textContent=state.size.p?"escolha até 1 carne · toque de novo pra desmarcar":("escolha "+state.size.prots+(state.size.prots>1?" proteínas diferentes":" proteína")+" · toque de novo pra desmarcar");
  var box=el("proteins");box.innerHTML="";
  list.forEach(function(p){
-  var b=document.createElement("button");b.type="button";b.className="protein";
+  var b=document.createElement("button");b.type="button";b.className="protein";b.dataset.name=p.name;
   b.setAttribute("aria-pressed",state.proteins.indexOf(p.name)>-1?"true":"false");
   b.innerHTML="<img src='"+p.img+"' alt='"+p.name+"' loading='lazy'><span>"+p.name+"</span>";
   b.addEventListener("click",function(){
@@ -723,14 +790,14 @@ function renderProteins(){
    else if(state.proteins.length<state.size.prots)state.proteins.push(p.name);
    else if(state.size.prots===1)state.proteins=[p.name];
    else{showWarn("Essa marmita leva "+state.size.prots+" proteínas. Desmarque uma pra trocar.");return;}
-   hideWarn();renderProteins();update();
+   hideWarn();syncPressed(box,state.proteins);update();
   });
   box.appendChild(b);
  });
 }
 function renderAcomps(){
  var list=state.size.p?ACOMPS_P:ACOMPS;
- el("acompHint").textContent=state.size.p?"marmita P: escolha os acompanhamentos":"escolha de 3 a 5 opções";
+ el("acompHint").textContent=state.size.p?"marmita P: escolha os acompanhamentos · toque de novo pra desmarcar":"escolha de 3 a 5 opções · toque de novo pra desmarcar";
  var box=el("acomps");box.innerHTML="";
  list.forEach(function(a){
   box.appendChild(card(a,state.acomps.indexOf(a.name)>-1,function(){
@@ -738,7 +805,7 @@ function renderAcomps(){
    if(i>-1)state.acomps.splice(i,1);
    else if(state.acomps.length<max)state.acomps.push(a.name);
    else{showWarn("Máximo de 5 acompanhamentos.");return;}
-   hideWarn();renderAcomps();update();
+   hideWarn();syncPressed(box,state.acomps);update();
   }));
  });
 }
@@ -755,7 +822,7 @@ function renderSalads(){
     else if(state.salads.length<2)state.salads.push(s.name);
     else{showWarn("Sessão salada: escolha até 2 opções.");return;}
    }
-   hideWarn();renderSalads();update();
+   hideWarn();syncPressed(box,state.salads);update();
   }));
  });
 }
@@ -936,28 +1003,59 @@ if(matchMedia("(pointer:fine)").matches&&!reduced){
   b.addEventListener("pointermove",function(e){var r=b.getBoundingClientRect();
    b.style.transform="translate("+((e.clientX-r.left-r.width/2)*0.14)+"px,"+((e.clientY-r.top-r.height/2)*0.22)+"px)";});
   b.addEventListener("pointerleave",function(){b.style.transform="";});});}
-/* nav liquid glass: sobe por último, pílula desliza, scrollspy */
+/* nav liquid glass: Glass Lens + Hop + Liquid Notch + Name Pill; sobe por último, devagar */
 var nav=document.getElementById("bottomNav"),pill=document.getElementById("navPill"),
-    btns=Array.prototype.slice.call(nav.querySelectorAll("button"));
-function movePill(btn){pill.style.left=btn.offsetLeft+"px";pill.style.width=btn.offsetWidth+"px";
- btns.forEach(function(b){b.classList.toggle("on",b===btn);});}
+    notch=document.getElementById("navNotch"),
+    btns=Array.prototype.slice.call(nav.querySelectorAll("button")),navLock=0,navAnim=null;
+function placeLens(btn,hopY,stretch){
+  pill.style.left=btn.offsetLeft+"px";pill.style.width=btn.offsetWidth+"px";
+  pill.style.transform="translateY("+hopY+"px) scaleX("+stretch+") scaleY("+(2-stretch>1.12?1.12:2-stretch)+")";
+  var cx=btn.offsetLeft+btn.offsetWidth/2;
+  notch.style.left=cx+"px";
+  notch.style.transform="scaleX("+(1+(stretch-1)*1.6)+") scaleY("+(hopY<-3?.55:1)+")";
+}
+function movePill(btn,animate){
+  var prev=activeBtn(),dist=Math.abs(btn.offsetLeft-prev.offsetLeft);
+  btns.forEach(function(b){var on=b===btn;b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",on?"true":"false");});
+  if(navAnim)cancelAnimationFrame(navAnim);
+  if(!animate||reduced){placeLens(btn,0,1);
+    /* acompanha a abertura do nome até assentar */
+    var t0=performance.now();
+    (function settle(t){placeLens(btn,0,1);if(t-t0<620)navAnim=requestAnimationFrame(settle);})(t0);
+    return;}
+  var hop=Math.min(28,10+dist*.14),start=performance.now(),dur=640;
+  (function frame(t){
+    var p=Math.min(1,(t-start)/dur),e=1-Math.pow(1-p,3);
+    var hopY=-hop*Math.sin(Math.PI*e);                 /* Hop: arco entre ícones */
+    var stretch=1+.16*Math.sin(Math.PI*e);             /* líquido estica no caminho */
+    placeLens(btn,hopY,stretch);                       /* lente segue o botão expandindo */
+    if(p<1)navAnim=requestAnimationFrame(frame);
+    else{ /* pouso com squash elástico */
+      var s0=performance.now();
+      (function land(t2){var q=Math.min(1,(t2-s0)/260),w=Math.sin(q*Math.PI)*(1-q);
+        placeLens(btn,2.5*w,1+.07*w);
+        if(q<1)navAnim=requestAnimationFrame(land);else placeLens(btn,0,1);})(s0);
+    }
+  })(start);
+}
 function activeBtn(){return nav.querySelector("button.on")||btns[0];}
 addEventListener("load",function(){setTimeout(function(){nav.classList.add("up");
- requestAnimationFrame(function(){movePill(activeBtn());});},950);});
-setTimeout(function(){if(!nav.classList.contains("up")){nav.classList.add("up");movePill(activeBtn());}},2600);
-addEventListener("resize",function(){movePill(activeBtn());});
+ requestAnimationFrame(function(){movePill(activeBtn(),false);});},1100);});
+setTimeout(function(){if(!nav.classList.contains("up")){nav.classList.add("up");movePill(activeBtn(),false);}},2800);
+addEventListener("resize",function(){movePill(activeBtn(),false);});
 btns.forEach(function(b){b.addEventListener("click",function(){
- var go=b.dataset.go;
+ var go=b.dataset.go;navLock=Date.now()+900;movePill(b,true);
  if(go==="sacola"){document.getElementById("openBag").click();return;}
- movePill(b);
  if(go==="top")scrollTo({top:0,behavior:reduced?"auto":"smooth"});
  else document.getElementById(go).scrollIntoView({behavior:reduced?"auto":"smooth"});});});
 var spyTick=false;
-addEventListener("scroll",function(){if(spyTick)return;spyTick=true;requestAnimationFrame(function(){
- spyTick=false;var y=scrollY+innerHeight*0.38,cur=btns[0];
+addEventListener("scroll",function(){if(spyTick||Date.now()<navLock)return;spyTick=true;requestAnimationFrame(function(){
+ spyTick=false;if(Date.now()<navLock)return;
+ var y=scrollY+innerHeight*0.38,cur=btns[0];
  ["montar","empresas"].forEach(function(id){var el=document.getElementById(id);
   if(el&&el.offsetTop<=y)cur=nav.querySelector('[data-go="'+id+'"]');});
- if(cur!==activeBtn())movePill(cur);});},{passive:true});
+ if(cur!==activeBtn()&&activeBtn().dataset.go!=="sacola")movePill(cur,true);});},{passive:true});
 })();
 </script>
 </body>
