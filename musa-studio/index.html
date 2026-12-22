@@ -205,6 +205,67 @@ footer{padding:44px 0 10px;text-align:center;color:var(--muted);font-size:.92rem
 footer .serif{font-size:1.7rem;color:var(--ink)}
 footer a{color:var(--rose-d);font-weight:600;text-decoration:none}
 
+
+/* novidades */
+.novidades-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.post-card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  box-shadow:0 12px 32px -20px rgba(36,22,18,.3);display:flex;flex-direction:column;
+  animation:postIn .55s cubic-bezier(.22,1,.36,1)}
+@keyframes postIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.post-card .ph{position:relative;height:210px;overflow:hidden;background:var(--blush)}
+.post-card .ph img{width:100%;height:100%;object-fit:cover}
+.post-card .body{padding:1.2rem 1.35rem 1.4rem;display:flex;flex-direction:column;gap:.4rem;flex:1}
+.post-card .data{font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);font-weight:600}
+.post-card h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.65rem;font-weight:600;line-height:1.05}
+.post-card p{color:var(--muted);font-size:.98rem;white-space:pre-line;overflow-wrap:anywhere}
+.post-card .tag-exemplo{position:absolute;top:12px;left:12px;z-index:3;background:rgba(36,22,18,.62);color:#F7E9DC;
+  font-size:.66rem;letter-spacing:.08em;padding:.28rem .6rem;border-radius:999px}
+footer .dona-link{display:inline-block;margin-top:1rem;font-size:.82rem;color:var(--muted);
+  text-decoration:underline;text-underline-offset:3px;padding:.4rem .6rem}
+footer .dona-link:hover{color:var(--rose-d)}
+
+/* área da dona */
+[hidden]{display:none!important}
+.dona-overlay{position:fixed;inset:0;z-index:90;background:rgba(36,22,18,.72);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;
+  padding:18px 14px calc(18px + env(safe-area-inset-bottom))}
+.dona-panel{background:var(--ivory);color:var(--ink);width:min(680px,100%);border-radius:26px;
+  box-shadow:var(--shadow);padding:1.8rem clamp(1.2rem,4vw,2.2rem) 2rem;position:relative;
+  animation:postIn .45s cubic-bezier(.22,1,.36,1)}
+.dona-panel .eyebrow{color:var(--rose)}
+.dona-panel h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:2.2rem;font-weight:600;line-height:1.05;margin:.25rem 0 .6rem}
+.dona-fechar{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;
+  background:var(--blush);color:var(--rose-d);font-size:1.25rem;line-height:1;display:grid;place-items:center}
+.dona-fechar:active{transform:scale(.92)}
+.dona-aviso{background:var(--blush);border:1px solid rgba(168,93,76,.35);border-radius:16px;
+  padding:1rem 1.15rem;color:#5C3A30;font-size:.95rem;margin:1rem 0 1.4rem}
+.dona-erro{color:#B23A2E;font-size:.94rem;margin-top:.6rem;min-height:1.2em}
+.dona-ok{color:#2E7D4F;font-size:.96rem;margin-top:.7rem;min-height:1.2em;font-weight:500}
+.dona-panel h3.dona-sec{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.6rem;font-weight:600;
+  margin:1.8rem 0 .9rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+.foto-picker{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;
+  border:1.5px dashed rgba(168,93,76,.55);border-radius:14px;padding:1.05rem;background:#FFF;
+  color:var(--rose-d);font-weight:500;font-size:1rem;cursor:pointer;text-align:center}
+.foto-picker:active{transform:scale(.98)}
+#dona-foto-preview{width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-top:.8rem}
+.btn-soft{background:var(--ink);color:#FFF6EE;padding:.85rem 1.5rem;border-radius:13px;font-weight:500;font-size:1rem}
+.btn-soft:hover{background:var(--rose)}
+.btn-soft:active{transform:scale(.96)}
+.dona-lista{display:flex;flex-direction:column;gap:.7rem}
+.dona-item{display:flex;gap:.9rem;align-items:center;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:.7rem .9rem}
+.dona-item img{width:58px;height:58px;object-fit:cover;border-radius:11px;flex:none;background:var(--blush)}
+.dona-item .info{flex:1;min-width:0}
+.dona-item .info b{display:block;font-weight:600;overflow-wrap:anywhere}
+.dona-item .info span{font-size:.84rem;color:var(--muted)}
+.btn-apagar{flex:none;padding:.55rem .95rem;border-radius:10px;border:1.5px solid rgba(178,58,46,.45);
+  color:#B23A2E;font-weight:500;font-size:.92rem;background:#FFF}
+.btn-apagar.confirmar{background:#B23A2E;color:#FFF;border-color:#B23A2E}
+.btn-apagar:active{transform:scale(.94)}
+.dona-vazio{color:var(--muted);font-size:.97rem}
+.shake{animation:shake .4s}
+
 /* barra de abas */
 .tabbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;
   transform:translate(-50%,140%);transition:transform 1s cubic-bezier(.22,1,.36,1);
@@ -219,7 +280,7 @@ footer a{color:var(--rose-d);font-weight:600;text-decoration:none}
 .tabbar button.on{color:#FFF6EE;font-weight:600}
 
 @media(max-width:860px){
-  .destaques,.sgrid,.passos{grid-template-columns:1fr}
+  .destaques,.sgrid,.passos,.novidades-grid{grid-template-columns:1fr}
   .dcard{min-height:300px}
   .info-band{grid-template-columns:1fr;gap:1.2rem}
   section{padding:54px 0 4px}
@@ -285,6 +346,16 @@ footer a{color:var(--rose-d);font-weight:600;text-decoration:none}
     </div>
   </section>
 
+
+  <section class="wrap" id="novidades">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Novidades</div>
+      <h2>Direto do studio pra você</h2>
+      <p>Agenda aberta, trabalhos recentes e avisos — tudo que a Musa Studio publicar aparece aqui.</p>
+    </div>
+    <div class="novidades-grid" id="novidades-lista"></div>
+  </section>
+
   <section class="wrap">
     <div class="sec-head reveal">
       <div class="eyebrow">Como funciona</div>
@@ -322,7 +393,8 @@ footer a{color:var(--rose-d);font-weight:600;text-decoration:none}
       <div class="serif">Musa Studio</div>
       Montes Claros/MG · Todos os dias, 8h às 22h<br>
       <a href="https://instagram.com/musastudiio" target="_blank" rel="noopener">@musastudiio</a> ·
-      <a href="https://wa.me/5538984366186" target="_blank" rel="noopener">(38) 98436-6186</a>
+      <a href="https://wa.me/5538984366186" target="_blank" rel="noopener">(38) 98436-6186</a><br>
+      <button class="dona-link" id="abrir-dona" type="button">Área da dona</button>
     </footer>
   </section>
 </main>
@@ -427,6 +499,57 @@ footer a{color:var(--rose-d);font-weight:600;text-decoration:none}
     </div>
   </section>
 </main>
+
+
+<!-- área da dona: publicar novidades (escondida do cliente comum) -->
+<div class="dona-overlay" id="dona-overlay" hidden>
+  <div class="dona-panel" role="dialog" aria-modal="true" aria-labelledby="dona-titulo">
+    <button class="dona-fechar" id="dona-fechar" type="button" aria-label="Fechar">×</button>
+
+    <div id="dona-login">
+      <div class="eyebrow">Musa Studio</div>
+      <h2 id="dona-titulo">Área da dona</h2>
+      <p style="color:var(--muted)">Entre com a sua senha pra publicar novidades no site.</p>
+      <div class="field" style="margin-top:1.2rem"><label for="dona-senha">Senha</label>
+        <input id="dona-senha" type="password" autocomplete="current-password" placeholder="Sua senha"></div>
+      <button class="btn btn-rose" id="dona-entrar" type="button" style="width:100%;justify-content:center">Entrar</button>
+      <p class="dona-erro" id="dona-login-erro"></p>
+    </div>
+
+    <div id="dona-painel" hidden>
+      <div class="eyebrow">Musa Studio</div>
+      <h2>Publicar novidade</h2>
+      <div class="dona-aviso">Nesta prévia, as publicações ficam salvas <b>neste aparelho</b>, pra você testar como fica. Na versão final do site, tudo que você publicar aqui aparece pra todas as clientes.</div>
+
+      <div class="field"><label for="dona-titulo-post">Título</label>
+        <input id="dona-titulo-post" type="text" maxlength="90" placeholder="Ex.: Agenda de janeiro aberta"></div>
+      <div class="field"><label for="dona-texto-post">Texto</label>
+        <textarea id="dona-texto-post" rows="3" maxlength="600" placeholder="Ex.: Já estamos marcando janeiro. Garanta seu horário pelo WhatsApp!"></textarea></div>
+      <div class="field"><label>Foto (opcional)</label>
+        <label class="foto-picker" for="dona-foto">Escolher foto do celular</label>
+        <input id="dona-foto" type="file" accept="image/*" hidden>
+        <img id="dona-foto-preview" alt="Foto escolhida pra publicação" hidden>
+      </div>
+      <button class="btn btn-rose" id="dona-publicar" type="button" style="width:100%;justify-content:center">Publicar nas Novidades</button>
+      <p class="dona-ok" id="dona-status"></p>
+
+      <h3 class="dona-sec">Suas publicações</h3>
+      <div class="dona-lista" id="dona-lista"></div>
+
+      <h3 class="dona-sec">Trocar a senha</h3>
+      <div class="field"><label for="dona-senha-nova">Nova senha</label>
+        <input id="dona-senha-nova" type="password" autocomplete="new-password" placeholder="Nova senha"></div>
+      <div class="field"><label for="dona-senha-confirma">Repita a nova senha</label>
+        <input id="dona-senha-confirma" type="password" autocomplete="new-password" placeholder="Repita a nova senha"></div>
+      <button class="btn-soft" id="dona-trocar-senha" type="button">Trocar senha</button>
+      <p class="dona-ok" id="dona-senha-status"></p>
+
+      <div style="margin-top:1.8rem;text-align:center">
+        <button class="dona-link" id="dona-sair" type="button" style="color:var(--muted);text-decoration:underline;text-underline-offset:3px">Sair da área da dona</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- barra de abas -->
 <nav class="tabbar" id="tabbar" aria-label="Navegação">
@@ -672,6 +795,223 @@ document.getElementById('btn-enviar').addEventListener('click',function(){
   msg+='\nSei que é preciso um sinal de 20% pra segurar o horário. Pode me passar o valor e como faço o sinal?';
   window.open('https://wa.me/5538984366186?text='+encodeURIComponent(msg),'_blank');
 });
+
+/* ---------- novidades + área da dona ----------
+   Prévia: publicações e senha ficam no localStorage deste aparelho.
+   Na versão final, isso vira banco de dados e aparece pra todas. */
+var LS_POSTS='musa_novidades_v1',LS_SENHA='musa_dona_senha',SENHA_INICIAL='musa2026';
+function lerPosts(){
+  try{
+    var bruto=localStorage.getItem(LS_POSTS);
+    var lista=bruto?JSON.parse(bruto):[];
+    if(!Array.isArray(lista))return [];
+    return lista.filter(function(p){return p&&p.titulo;});
+  }catch(e){return [];}
+}
+function salvarPosts(lista){
+  try{localStorage.setItem(LS_POSTS,JSON.stringify(lista));return true;}
+  catch(e){return false;}
+}
+function senhaAtual(){
+  try{return localStorage.getItem(LS_SENHA)||SENHA_INICIAL;}
+  catch(e){return SENHA_INICIAL;}
+}
+function formatarData(iso){
+  var d=new Date(iso);
+  if(isNaN(d.getTime()))return '';
+  return d.getDate()+' de '+MESES[d.getMonth()]+' de '+d.getFullYear();
+}
+function fotoExemplo(){
+  var img=document.querySelector('.hero img.bg');
+  return img?img.src:'';
+}
+function cartaoPost(post,exemplo){
+  var card=document.createElement('article');card.className='post-card';
+  if(post.img){
+    var ph=document.createElement('div');ph.className='ph';
+    var im=document.createElement('img');im.src=post.img;im.alt=post.titulo;im.loading='lazy';
+    ph.appendChild(im);
+    if(exemplo){
+      var tag=document.createElement('span');tag.className='tag-exemplo';
+      tag.textContent='exemplo da prévia';ph.appendChild(tag);
+    }
+    card.appendChild(ph);
+  }
+  var body=document.createElement('div');body.className='body';
+  var data=document.createElement('div');data.className='data';
+  data.textContent=exemplo?'Exemplo da prévia':formatarData(post.data);
+  var h=document.createElement('h3');h.textContent=post.titulo;
+  body.appendChild(data);body.appendChild(h);
+  if(post.texto){
+    var tx=document.createElement('p');tx.textContent=post.texto;body.appendChild(tx);
+  }
+  card.appendChild(body);
+  return card;
+}
+function renderNovidades(){
+  var lista=document.getElementById('novidades-lista');
+  lista.innerHTML='';
+  var posts=lerPosts();
+  if(!posts.length){
+    lista.appendChild(cartaoPost({
+      titulo:'Agenda de dezembro aberta',
+      texto:'Garanta seu horário de unhas, cílios e sobrancelha — todos os dias, das 8h às 22h. Este é um post de exemplo: na área da dona, você publica os seus com foto.',
+      img:fotoExemplo(),data:''
+    },true));
+    return;
+  }
+  posts.forEach(function(p){lista.appendChild(cartaoPost(p,false));});
+}
+renderNovidades();
+
+var donaOverlay=document.getElementById('dona-overlay');
+var donaLogin=document.getElementById('dona-login');
+var donaPainel=document.getElementById('dona-painel');
+var donaFotoDados='';
+function abrirDona(){
+  donaOverlay.hidden=false;
+  document.body.style.overflow='hidden';
+  if(donaPainel.hidden){
+    setTimeout(function(){document.getElementById('dona-senha').focus();},60);
+  }
+}
+function fecharDona(){
+  donaOverlay.hidden=true;
+  document.body.style.overflow='';
+}
+document.getElementById('abrir-dona').addEventListener('click',abrirDona);
+document.getElementById('dona-fechar').addEventListener('click',fecharDona);
+donaOverlay.addEventListener('click',function(e){if(e.target===donaOverlay)fecharDona();});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&!donaOverlay.hidden)fecharDona();
+});
+
+function tentarEntrar(){
+  var campo=document.getElementById('dona-senha');
+  var erro=document.getElementById('dona-login-erro');
+  if(campo.value===senhaAtual()){
+    erro.textContent='';campo.value='';
+    donaLogin.hidden=true;donaPainel.hidden=false;
+    renderDonaLista();
+  }else{
+    erro.textContent='Senha incorreta. Tenta de novo.';
+    campo.classList.remove('shake');void campo.offsetWidth;campo.classList.add('shake');
+    campo.select();
+  }
+}
+document.getElementById('dona-entrar').addEventListener('click',tentarEntrar);
+document.getElementById('dona-senha').addEventListener('keydown',function(e){
+  if(e.key==='Enter')tentarEntrar();
+});
+document.getElementById('dona-sair').addEventListener('click',function(){
+  donaPainel.hidden=true;donaLogin.hidden=false;fecharDona();
+});
+
+/* foto: comprime no navegador (máx. 1000px, JPEG) pra caber no aparelho */
+document.getElementById('dona-foto').addEventListener('change',function(){
+  var arquivo=this.files&&this.files[0];
+  var status=document.getElementById('dona-status');
+  if(!arquivo)return;
+  var url=URL.createObjectURL(arquivo);
+  var img=new Image();
+  img.onload=function(){
+    URL.revokeObjectURL(url);
+    var max=1000,escala=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    var canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*escala));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*escala));
+    var ctx=canvas.getContext('2d');
+    ctx.fillStyle='#FAF4EE';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    donaFotoDados=canvas.toDataURL('image/jpeg',0.78);
+    var prev=document.getElementById('dona-foto-preview');
+    prev.src=donaFotoDados;prev.hidden=false;
+    status.textContent='Foto pronta. Agora é só publicar.';
+  };
+  img.onerror=function(){
+    URL.revokeObjectURL(url);
+    status.textContent='Não consegui ler essa foto. Tenta outra.';
+  };
+  img.src=url;
+});
+
+document.getElementById('dona-publicar').addEventListener('click',function(){
+  var titulo=document.getElementById('dona-titulo-post').value.trim();
+  var texto=document.getElementById('dona-texto-post').value.trim();
+  var status=document.getElementById('dona-status');
+  if(!titulo){status.textContent='Escreve um título pra publicação.';return;}
+  if(!texto){status.textContent='Escreve um textinho pra publicação.';return;}
+  var posts=lerPosts();
+  posts.unshift({
+    id:Date.now()+'-'+Math.random().toString(36).slice(2,8),
+    titulo:titulo,texto:texto,img:donaFotoDados,data:new Date().toISOString()
+  });
+  if(!salvarPosts(posts)){
+    status.textContent='O aparelho ficou sem espaço pra salvar. Apaga uma publicação antiga e tenta de novo.';
+    return;
+  }
+  document.getElementById('dona-titulo-post').value='';
+  document.getElementById('dona-texto-post').value='';
+  document.getElementById('dona-foto').value='';
+  donaFotoDados='';
+  document.getElementById('dona-foto-preview').hidden=true;
+  status.textContent='Publicado! Já aparece na seção Novidades do Início.';
+  renderNovidades();
+  renderDonaLista();
+});
+
+function renderDonaLista(){
+  var lista=document.getElementById('dona-lista');
+  lista.innerHTML='';
+  var posts=lerPosts();
+  if(!posts.length){
+    var vazio=document.createElement('p');vazio.className='dona-vazio';
+    vazio.textContent='Nenhuma publicação ainda. A primeira que você publicar aparece aqui e nas Novidades.';
+    lista.appendChild(vazio);
+    return;
+  }
+  posts.forEach(function(p){
+    var item=document.createElement('div');item.className='dona-item';
+    if(p.img){
+      var im=document.createElement('img');im.src=p.img;im.alt='';item.appendChild(im);
+    }
+    var info=document.createElement('div');info.className='info';
+    var b=document.createElement('b');b.textContent=p.titulo;
+    var span=document.createElement('span');span.textContent=formatarData(p.data);
+    info.appendChild(b);info.appendChild(span);item.appendChild(info);
+    var btn=document.createElement('button');btn.type='button';
+    btn.className='btn-apagar';btn.textContent='Apagar';
+    btn.addEventListener('click',function(){
+      if(!btn.classList.contains('confirmar')){
+        btn.classList.add('confirmar');btn.textContent='Confirmar apagar';
+        setTimeout(function(){
+          btn.classList.remove('confirmar');btn.textContent='Apagar';
+        },3500);
+        return;
+      }
+      salvarPosts(lerPosts().filter(function(x){return x.id!==p.id;}));
+      document.getElementById('dona-status').textContent='Publicação apagada.';
+      renderNovidades();
+      renderDonaLista();
+    });
+    item.appendChild(btn);
+    lista.appendChild(item);
+  });
+}
+
+document.getElementById('dona-trocar-senha').addEventListener('click',function(){
+  var nova=document.getElementById('dona-senha-nova').value;
+  var confirma=document.getElementById('dona-senha-confirma').value;
+  var status=document.getElementById('dona-senha-status');
+  if(nova.length<4){status.textContent='A nova senha precisa de pelo menos 4 caracteres.';return;}
+  if(nova!==confirma){status.textContent='As duas senhas não batem. Confere e tenta de novo.';return;}
+  try{localStorage.setItem(LS_SENHA,nova);}
+  catch(e){status.textContent='Não consegui salvar a senha neste aparelho.';return;}
+  document.getElementById('dona-senha-nova').value='';
+  document.getElementById('dona-senha-confirma').value='';
+  status.textContent='Senha trocada. Da próxima vez, entra com a nova.';
+});
+
 atualizar();
 })();
 </script>
