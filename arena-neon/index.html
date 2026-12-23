@@ -504,7 +504,7 @@
   <div class="howGrid">
     <div class="howCard"><b>🕹️ Mover</b><span>Joystick esquerdo ou WASD / setas.</span></div>
     <div class="howCard"><b>👆 Mirar</b><span>Arraste na tela ou use o mouse.</span></div>
-    <div class="howCard"><b>◎ Atirar</b><span>Botão vermelho, clique ou Espaço.</span></div>
+    <div class="howCard"><b>◎ Atirar</b><span>Segura o botão vermelho e arrasta pra mover a mira atirando.</span></div>
     <div class="howCard"><b>⇄ Trocar arma</b><span>Botão ARMA, tecla Q ou 1, 2, 3.</span></div>
     <div class="howCard"><b>⟳ Recarregar</b><span>Botão ⟳ ou tecla R. Cada arma tem seu pente.</span></div>
     <div class="howCard"><b>⏸ Pausar</b><span>Botão no topo, P ou Esc.</span></div>
@@ -1206,7 +1206,7 @@ const ptsData=new Float32Array(600*7); // x,y,z,r,g,b,size
 
 /* ---------------- entrada ---------------- */
 const keys={};
-let joyVec={x:0,y:0},joyId=null,lookId=null,lookLast={x:0,y:0},fireHeld=false,fireId=null;
+let joyVec={x:0,y:0},joyId=null,lookId=null,lookLast={x:0,y:0},fireHeld=false,fireId=null,fireLast={x:0,y:0};
 let fireBufferT=0,reloadBufferT=0,swapBufferT=0;
 function clearInputs(){fireHeld=false;fireId=null;fireBufferT=0;reloadBufferT=0;joyId=null;lookId=null;joyVec={x:0,y:0};
   for(const k in keys)keys[k]=false;btnFire.classList.remove('held');
@@ -1234,6 +1234,14 @@ window.addEventListener('pointermove',e=>{
     clampPitch();return;
   }
   if(e.pointerId===joyId)moveJoy(e);
+  else if(e.pointerId===fireId&&G.mode==='playing'){
+    // segurar o botao de atirar e arrastar move a mira enquanto atira (estilo Free Fire)
+    const dx=e.clientX-fireLast.x,dy=e.clientY-fireLast.y;fireLast={x:e.clientX,y:e.clientY};
+    const sens=META.config.sens,invY=META.config.invertY?-1:1;
+    player.yaw+=dx*0.0042*sens;player.pitch-=dy*0.0042*sens*invY;
+    player.swayX=Math.max(-1,Math.min(1,player.swayX+dx*0.006));
+    clampPitch();
+  }
   else if(e.pointerId===lookId&&G.mode==='playing'){
     const dx=e.clientX-lookLast.x,dy=e.clientY-lookLast.y;lookLast={x:e.clientX,y:e.clientY};
     const sens=META.config.sens,invY=META.config.invertY?-1:1;
@@ -1257,7 +1265,7 @@ function moveJoy(e){
   joyKnob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;
 }
 function clampPitch(){player.pitch=Math.max(-1.25,Math.min(1.25,player.pitch));}
-btnFire.addEventListener('pointerdown',e=>{e.preventDefault();fireId=e.pointerId;fireHeld=true;fireBufferT=0.18;btnFire.classList.add('held');});
+btnFire.addEventListener('pointerdown',e=>{e.preventDefault();fireId=e.pointerId;fireLast={x:e.clientX,y:e.clientY};fireHeld=true;fireBufferT=0.18;btnFire.classList.add('held');try{btnFire.setPointerCapture(e.pointerId);}catch(err){}});
 $('btnReload').addEventListener('pointerdown',e=>{e.preventDefault();reloadBufferT=0.24;if(startReload())reloadBufferT=0;});
 $('btnWeapon').addEventListener('pointerdown',e=>{e.preventDefault();swapBufferT=0.22;switchWeapon((G.weapon+1)%WEAPONS.length);});
 canvas.addEventListener('wheel',e=>{if(G.mode==='playing')switchWeapon((G.weapon+(e.deltaY>0?1:WEAPONS.length-1))%WEAPONS.length);},{passive:true});
