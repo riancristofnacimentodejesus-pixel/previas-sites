@@ -93,6 +93,11 @@
   #weaponSlots span{width:26px;height:22px;border-radius:7px;border:1px solid rgba(255,255,255,.35);background:rgba(16,22,44,.55);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;color:#cfe6ff}
   #weaponSlots span.on{background:rgba(53,224,255,.4);border-color:#35e0ff;color:#fff;box-shadow:0 0 10px rgba(53,224,255,.65)}
   #bossWrap{position:absolute;top:calc(92px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(72vw,430px);text-align:center}
+  #bossLearn{margin-top:5px;font-size:10.5px;letter-spacing:1.6px;font-weight:900;color:#ffd23e;text-shadow:0 0 10px rgba(255,210,62,.85),0 2px 5px #000;min-height:13px}
+  #bossLearn.pulse{animation:learnPulse .9s ease-out}
+  @keyframes learnPulse{0%{transform:scale(1.45)}100%{transform:scale(1)}}
+  #cfgResetLearn{pointer-events:auto;background:rgba(255,210,62,.14);color:#ffd23e;border:1.5px solid rgba(255,210,62,.65);border-radius:12px;padding:10px 18px;font-size:14px;font-weight:900;cursor:pointer}
+  #cfgResetLearn:active{transform:scale(.95)}
   #bossName{font-size:13px;letter-spacing:3px;font-weight:900;color:#ff8fab;text-shadow:0 0 12px rgba(255,59,107,.9),0 2px 5px #000}
   #bossBg{height:12px;background:rgba(0,0,0,.6);border:1px solid rgba(255,143,171,.7);border-radius:7px;overflow:hidden;margin-top:4px}
   #bossBar{height:100%;background:linear-gradient(90deg,#ff3b6b,#ff9a3c);transition:width .2s}
@@ -460,7 +465,7 @@
     <button class="iconBtn" id="btnPause" aria-label="Pausar">⏸</button>
   </div>
   <div id="healthWrap"><div id="healthLabel">❤ VIDA</div><div id="healthBg"><div id="healthBar" style="width:100%"></div></div><div id="shieldLabel">🛡 ESCUDO</div><div id="shieldBg"><div id="shieldBar" style="width:100%"></div></div></div>
-  <div id="bossWrap" class="hidden"><div id="bossName">☠ TITÃ NEON</div><div id="bossBg"><div id="bossGhost"></div><div id="bossBar" style="width:100%"></div></div></div>
+  <div id="bossWrap" class="hidden"><div id="bossName">☠ TITÃ NEON</div><div id="bossBg"><div id="bossGhost"></div><div id="bossBar" style="width:100%"></div></div><div id="bossLearn"></div></div>
   <div id="weaponFlash"></div>
   <div id="ammoWrap"><div id="weaponName">PULSO</div><div id="ammo">30 <small>/ ∞</small></div><div id="weaponSlots"><span class="on">1</span><span>2</span><span>3</span></div><div id="reloadHint">RECARREGANDO…</div></div>
   <div id="dmgDir"><i></i></div>
@@ -587,6 +592,7 @@
   <div class="cfgRow"><div><b>🎯 Sensibilidade da mira</b><span id="sensVal">1.0x</span></div><input type="range" id="cfgSens" min="0.4" max="2.2" step="0.1"></div>
   <div class="cfgRow"><div><b>↕️ Inverter mira vertical</b><span>Arrastar pra cima mira pra baixo</span></div><button class="toggle" id="cfgInvertY"><i></i></button></div>
   <div class="cfgRow"><div><b>↔️ Inverter joystick</b><span>Esquerda/direita trocados</span></div><button class="toggle" id="cfgInvertX"><i></i></button></div>
+  <div class="cfgRow"><div><b>🧠 Memória do Titã</b><span id="learnInfo">Ele ainda não aprendeu nada de você</span></div><button id="cfgResetLearn">Apagar</button></div>
   <p style="font-size:12.5px">Tudo fica salvo neste aparelho.</p>
 </div>
 
@@ -946,6 +952,7 @@ let META={
   stats:{matches:0,wins:0,totalKills:0,crits:0,bestWave:0},
   config:{sound:true,music:true,quality:'alta',sens:1,invertY:false,invertX:false},
   profile:{name:'Jogador Neon'},
+  bossLearn:{dodgeL:0,dodgeR:0,distSum:0,distN:0,weaponShots:[0,0,0],reloads:0,shots:0,gapSum:0,gapN:0,fights:0},
   missions:{date:todayKey(),items:freshMissions(),dailyClaimed:false}
 };
 try{
@@ -956,6 +963,8 @@ try{
     META.stats={...META.stats,...(saved.stats||{})};
     META.config={...META.config,...(saved.config||{})};
     META.profile={...META.profile,...(saved.profile||{})};
+    META.bossLearn={...META.bossLearn,...(saved.bossLearn||{})};
+    if(!Array.isArray(META.bossLearn.weaponShots)||META.bossLearn.weaponShots.length!==3)META.bossLearn.weaponShots=[0,0,0];
     if(!saved.missions||saved.missions.date!==todayKey())
       META.missions={date:todayKey(),items:freshMissions(),dailyClaimed:false};
   }
@@ -969,6 +978,39 @@ function saveMeta(){try{localStorage.setItem('arenaNeonMeta',JSON.stringify(META
   document.querySelectorAll('.coinsNow').forEach(el=>el.textContent=META.coins);
   const lc=$('lobbyCoins');if(lc)lc.textContent=META.coins;}
 function equippedSkin(){return SKINS.find(sk=>sk.id===META.equippedSkin)||SKINS[0];}
+/* ---------- Titã que aprende: memória salva no aparelho ---------- */
+function learnProfile(){
+  const L=META.bossLearn,tot=L.dodgeL+L.dodgeR;
+  const dodgeSide=tot>=6?(L.dodgeR>L.dodgeL?1:-1):0;              // -1 esquerda, +1 direita (do jogador)
+  const dodgeConf=tot>=6?Math.min(1,Math.abs(L.dodgeR-L.dodgeL)/Math.max(6,tot)):0;
+  const avgDist=L.distN>=8?L.distSum/L.distN:0;
+  const wTot=L.weaponShots[0]+L.weaponShots[1]+L.weaponShots[2];
+  let favWeapon=-1;if(wTot>=25){favWeapon=L.weaponShots.indexOf(Math.max(...L.weaponShots));}
+  const avgGap=L.gapN>=10?L.gapSum/L.gapN:0;
+  const samples=tot+L.distN+wTot+L.reloads*4;
+  const level=samples<25?0:samples<90?1:samples<220?2:3;
+  return{dodgeSide,dodgeConf,avgDist,favWeapon,avgGap,level,samples,reloads:L.reloads,fights:L.fights};
+}
+function learnSummary(){
+  const pr=learnProfile(),L=META.bossLearn;
+  if(pr.level===0)return'Ele ainda não aprendeu nada de você';
+  const bits=[];
+  if(pr.dodgeSide)bits.push('desvia pra '+(pr.dodgeSide>0?'direita':'esquerda'));
+  if(pr.avgDist)bits.push('luta a ~'+pr.avgDist.toFixed(0)+'m');
+  if(pr.favWeapon>=0)bits.push('arma: '+WEAPONS[pr.favWeapon].nome);
+  if(L.reloads>=3)bits.push(L.reloads+' recargas vigiadas');
+  return'Nv '+pr.level+' · '+bits.join(' · ');
+}
+let learnSaveT=0;
+function learnSaveSoon(){const now=performance.now();if(now-learnSaveT>4000){learnSaveT=now;saveMeta();}}
+function bossLearned(e,key,detail){
+  if(!e||e.learnedShown&&e.learnedShown[key])return;
+  if(!e.learnedShown)e.learnedShown={};
+  e.learnedShown[key]=true;
+  showBanner('🧠 ELE APRENDEU',detail);
+  const el=$('bossLearn');if(el){el.textContent='🧠 '+detail.toUpperCase();el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');}
+  sfx.telegraph(0.09,true);buzz(35);saveMeta();
+}
 function maxHealth(){return 100+META.upgrades.vida*12;}
 function maxShield(){return 50+META.upgrades.escudo*12;}
 function dmgMul(){return 1+META.upgrades.dano*0.08;}
@@ -1113,6 +1155,7 @@ function syncConfigUI(){
   $('cfgSens').value=META.config.sens;
   $('sensVal').textContent=(+META.config.sens).toFixed(1)+'x';
   $('cfgQuality').querySelectorAll('button').forEach(b=>b.className=b.dataset.q===META.config.quality?'on':'');
+  const li=$('learnInfo');if(li)li.textContent=learnSummary();
 }
 function applyConfig(){
   muted=!META.config.sound;
@@ -1194,6 +1237,10 @@ function wireMetaUI(){
   tog('cfgSound','sound');tog('cfgMusic','music');tog('cfgInvertY','invertY');tog('cfgInvertX','invertX');
   $('cfgQuality').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     META.config.quality=b.dataset.q;saveMeta();applyConfig();toast('✨ Qualidade: '+b.textContent);});
+  $('cfgResetLearn').onclick=()=>{
+    META.bossLearn={dodgeL:0,dodgeR:0,distSum:0,distN:0,weaponShots:[0,0,0],reloads:0,shots:0,gapSum:0,gapN:0,fights:0};
+    if(G.boss)G.boss.learnedShown={};
+    saveMeta();syncConfigUI();toast('🧠 Memória do Titã apagada. Ele não sabe mais nada de você.');};
   $('cfgSens').addEventListener('input',e=>{
     META.config.sens=+e.target.value;saveMeta();syncConfigUI();});
 }
@@ -1467,7 +1514,11 @@ function spawnEnemy(forceType,atX,atZ){
   };
   if(elite)burst(x,1.6,z,22,[1,0.82,0.25],3.4,0.6,0.15,2);
   enemies.push(e);
-  if(type==='boss'){G.boss=e;burst(x,3.4,z,70,[1,0.25,0.45],6,0.9,0.2,3);}
+  if(type==='boss'){G.boss=e;e.learnedShown={};e.learnSampleT=0;e.learnAdaptT=2.2;
+    META.bossLearn.fights++;saveMeta();
+    const pr=learnProfile();
+    if(pr.level>0)setTimeout(()=>{if(G.boss===e&&G.mode==='playing')showBanner('🧠 ELE LEMBRA DE VOCÊ',learnSummary());},1600);
+    burst(x,3.4,z,70,[1,0.25,0.45],6,0.9,0.2,3);}
   else burst(x,1.4,z,16,[1,0.25,0.45],3.2,0.5,0.13,0);
   updateHUD();
 }
@@ -1565,7 +1616,13 @@ function rayBlockers(o,d){
 function startReload(){
   const w=WEAPONS[G.weapon];
   if(G.mode!=='playing'||G.reloading>0||G.ammo>=w.mag)return false;
-  G.reloading=w.reload;sfx.reload();updateHUD();return true;
+  G.reloading=w.reload;sfx.reload();updateHUD();
+  META.bossLearn.reloads++;learnSaveSoon();
+  if(G.boss&&G.boss.hp>0&&G.boss.spawnT<=0&&META.bossLearn.reloads>=3&&G.boss.stunT<=0&&G.boss.chargeState===0){
+    G.boss.shootT=Math.min(G.boss.shootT,0.3);   // ele atira na sua recarga (aviso de 0.65s continua)
+    bossLearned(G.boss,'reload','Ele pune a sua recarga!');
+  }
+  return true;
 }
 function switchWeapon(i){
   if(G.mode!=='playing'||i===G.weapon||i<0||i>=WEAPONS.length)return;
@@ -1581,6 +1638,9 @@ function fire(){
   const w=WEAPONS[G.weapon];
   if(G.ammo<=0){sfx.empty();startReload();G.fireCd=0.25;return;}
   G.ammo--;G.weaponAmmo[G.weapon]=G.ammo;G.fireCd=w.cd;player.recoil=1;muzzleFlash=1;
+  {const L=META.bossLearn;L.weaponShots[G.weapon]++;L.shots++;
+   const gap=G.time-player.lastShotT;if(gap>0.03&&gap<2.5){L.gapSum+=gap;L.gapN++;}
+   learnSaveSoon();}
   player.lastShotT=G.time;
   addTrauma(w.trauma);
   if(G.weapon>0){G.fovKick=Math.min(0.055,G.fovKick+(G.weapon===2?0.05:0.038));buzz(G.weapon===2?18:13);}
@@ -1912,7 +1972,7 @@ function update(dt){
         if(dist<3.6&&e.chargeState===2){damagePlayer(24,e.x,e.z);e.chargeState=0;e.chargeT=7;}
       }
     }else{
-      const stopAt=e.type==='boss'?3.4:e.type==='brute'?2.3:e.hasLOS?8.2:1.9;
+      const stopAt=e.type==='boss'?(e.learnDesired||5.5):e.type==='brute'?2.3:e.hasLOS?8.2:1.9;
       if(e.meleeWind>0){
         e.meleeWind-=dt;
         if(e.meleeWind<=0){
@@ -1921,15 +1981,23 @@ function update(dt){
             burst(player.x,1.3,player.z,8,[1,0.4,0.3],2.6,0.35,0.13,3);}
           e.kbX-=ux*1.4;e.kbZ-=uz*1.4; // recua depois do golpe
         }
+      }else if(e.type==='boss'&&e.hasLOS&&e.stunT<=0&&dist<stopAt-2.2){
+        // perto demais pro gosto dele: recua strafando, sem virar alvo parado
+        e.strafeT-=dt;if(e.strafeT<=0){e.strafe*=-1;e.strafeT=1.4+Math.random()*1.6;}
+        e.x+=(-ux*0.85-uz*e.strafe*0.55)*e.speed*dt;
+        e.z+=(-uz*0.85+ux*e.strafe*0.55)*e.speed*dt;
+        e.walk+=dt*e.speed*2.6;collideCircle(e,e.r*0.8);
       }else if(dist>stopAt||!e.hasLOS&&dist>1.9){
         const av=avoid(ux,uz);
         e.x+=av[0]*e.speed*dt;e.z+=av[1]*e.speed*dt;
         e.walk+=dt*e.speed*3.4;
         collideCircle(e,e.r*0.8);
-      }else if(e.type==='robot'&&e.hasLOS){
-        // robo atirador: mantem distancia e strafa
-        e.strafeT-=dt;if(e.strafeT<=0){e.strafe*=-1;e.strafeT=1.8+Math.random()*2;}
-        e.x+=-uz*e.strafe*e.speed*0.5*dt;e.z+=ux*e.strafe*e.speed*0.5*dt;
+      }else if((e.type==='robot'||e.type==='boss')&&e.hasLOS){
+        // robo atirador / Tita na distancia aprendida: mantem distancia e strafa
+        const pr=e.type==='boss'?(e.learnPr||learnProfile()):null;
+        const strafeMul=e.type==='boss'?(pr.favWeapon===2?1.5:1.05):0.5; // railgun: ele se mexe mais
+        e.strafeT-=dt;if(e.strafeT<=0){e.strafe*=-1;e.strafeT=(e.type==='boss'&&pr.favWeapon===2?0.9:1.8)+Math.random()*1.6;}
+        e.x+=-uz*e.strafe*e.speed*strafeMul*dt;e.z+=ux*e.strafe*e.speed*strafeMul*dt;
         e.walk+=dt*e.speed*2.2;
         collideCircle(e,e.r*0.8);
       }else{
@@ -1938,6 +2006,34 @@ function update(dt){
       }
     }
     if(e.type==='boss'){
+      // --- ele observa você: lado do desvio, distância preferida ---
+      e.learnSampleT=(e.learnSampleT||0)-dt;
+      if(e.learnSampleT<=0){
+        e.learnSampleT=0.25;
+        const L=META.bossLearn;
+        if(dist<24){L.distSum+=Math.min(dist,20);L.distN++;} // spawn longe nao vira "distancia preferida"
+        if(e.teleT>0||e.chargeState===1){
+          const lat=player.vx*Math.cos(player.yaw)+player.vz*Math.sin(player.yaw); // + = seu lado direito
+          if(lat>1.4)L.dodgeR+=1;else if(lat<-1.4)L.dodgeL+=1;
+        }
+        const pr=learnProfile();e.learnPr=pr;
+        e.learnDesired=pr.avgDist?Math.max(6,Math.min(10.5,pr.avgDist*0.75)):5.5;
+        if(pr.favWeapon===1)e.learnDesired=Math.min(12,e.learnDesired+1.5); // escopeta: ele fica longe
+        const el=$('bossLearn');
+        if(el&&pr.level>0&&!el.textContent)el.textContent='🧠 ELE ESTÁ APRENDENDO · NV '+pr.level;
+        learnSaveSoon();
+      }
+      e.learnAdaptT=(e.learnAdaptT===undefined?2.2:e.learnAdaptT)-dt;
+      if(e.learnAdaptT<=0&&e.stunT<=0&&e.chargeState===0){
+        e.learnAdaptT=4.5;
+        const pr=e.learnPr||learnProfile(),shown=e.learnedShown||{};
+        if(pr.dodgeSide&&pr.dodgeConf>0.22&&!shown.dodge)
+          bossLearned(e,'dodge','Ele mira pra onde você desvia ('+(pr.dodgeSide>0?'direita':'esquerda')+')!');
+        else if(pr.avgDist&&!shown.dist)
+          bossLearned(e,'dist',pr.avgDist>10?'Ele encurta a distância que você gosta!':'Ele não deixa você lutar colado!');
+        else if(pr.favWeapon>=0&&!shown.weapon)
+          bossLearned(e,'weapon','Ele conhece sua '+WEAPONS[pr.favWeapon].nome+'!');
+      }
       if(e.stunT>0)e.stunT-=dt;
       const frac=e.hp/e.maxHp;
       const novaFase=frac<0.33?3:frac<0.66?2:1;
@@ -1955,11 +2051,18 @@ function update(dt){
       if(e.stunT<=0&&e.chargeState===0&&e.bossPhase>=2){
         e.chargeT-=dt;e.radialT-=dt;
         if(e.radialT<=0&&dist>5){
-          e.radialT=8.5;e.teleT=0.8;e.teleMax=0.8;e.radialPending=true;sfx.telegraph(0.1,true);
+          {const pr=e.learnPr||learnProfile();
+           e.radialT=Math.max(6.6,8.5-(pr.favWeapon===0?1.2:0)-pr.level*0.3);}
+          e.teleT=0.8;e.teleMax=0.8;e.radialPending=true;sfx.telegraph(0.1,true);
           showBanner('⭕ ANEL NEON!','Ache o vão e atravesse!');
         }else if(e.chargeT<=0&&dist>6&&e.hasLOS){
           e.chargeState=1;e.chargeT=0.72;
-          e.chargeDX=ux;e.chargeDZ=uz;e.teleMax=0.72;
+          {const pr=e.learnPr||learnProfile();
+           const off=pr.dodgeSide?pr.dodgeSide*(0.10+0.14*pr.dodgeConf):0; // mira pra onde voce costuma fugir
+           const rx=Math.cos(player.yaw),rz=Math.sin(player.yaw);
+           const cx=ux+rx*off,cz=uz+rz*off,cl=Math.hypot(cx,cz)||1;
+           e.chargeDX=cx/cl;e.chargeDZ=cz/cl;}
+          e.teleMax=0.72;
           sfx.telegraph(0.11,true);
           showBanner('⚠ TITÃ VAI INVESTIR!','Saia da frente — se ele bater, atordoa!');
         }
@@ -1977,7 +2080,10 @@ function update(dt){
           const from=e.type==='drone'?[e.x,e.y,e.z]:[e.x,1.45*(e.type==='boss'?2.6:e.type==='brute'?1.45:1),e.z];
           if(e.radialPending){
             e.radialPending=false;
-            const gapA=Math.random()*6.283;
+            const pr=e.learnPr||learnProfile();
+            const gapA=pr.dodgeSide
+              ?Math.atan2(player.z-e.z,player.x-e.x)-pr.dodgeSide*0.55  // vao longe do seu lado favorito
+              :Math.random()*6.283;
             for(let k=0;k<14;k++){
               const a=k/14*6.283;
               let da=Math.abs(((a-gapA)%6.283+6.283)%6.283);if(da>3.1416)da=6.283-da;
@@ -1987,7 +2093,16 @@ function update(dt){
             sfx.enemyShoot(0.12);addTrauma(0.16);
           }else{
             const os=e.type==='boss'?12:e.type==='brute'?11:9.5;
-            const tgt=[player.x+player.vx*(dist/os)*0.52,1.35,player.z+player.vz*(dist/os)*0.52];
+            let lead=0.52,offX=0,offZ=0;
+            if(e.type==='boss'){
+              const pr=e.learnPr||learnProfile();
+              lead=0.52+0.26*pr.dodgeConf;                       // teto 0.78: antecipa, nao e aimbot
+              if(pr.dodgeSide){
+                const amt=pr.dodgeSide*(0.22+0.42*pr.dodgeConf); // teto ~0.64m pro lado favorito
+                offX=Math.cos(player.yaw)*amt;offZ=Math.sin(player.yaw)*amt;
+              }
+            }
+            const tgt=[player.x+player.vx*(dist/os)*lead+offX,1.35,player.z+player.vz*(dist/os)*lead+offZ];
             const err=0.16+dist*0.02;
             tgt[0]+=(Math.random()*2-1)*err;tgt[2]+=(Math.random()*2-1)*err;
             const vx=tgt[0]-from[0],vy=tgt[1]-from[1],vz=tgt[2]-from[2],vl=Math.hypot(vx,vy,vz)||1;
@@ -1999,7 +2114,7 @@ function update(dt){
             }
             sfx.enemyShoot(0.025+0.05*(1-dist/22));
           }
-          e.shootT=(e.type==='boss'?2.05:e.type==='drone'?2.35:3.05)+Math.random()*1.05-Math.min(0.65,G.wave*0.05);
+            e.shootT=(e.type==='boss'?Math.max(1.75,2.05-((e.learnPr||learnProfile()).level)*0.09):e.type==='drone'?2.35:3.05)+Math.random()*1.05-Math.min(0.65,G.wave*0.05);
         }
       }else{
         e.shootT-=dt;
@@ -2415,7 +2530,10 @@ window.__teste={
   forcarInvestida:()=>{if(G.boss){G.boss.bossPhase=Math.max(2,G.boss.bossPhase);G.boss.chargeT=0.01;G.boss.radialT=99;}},
   forcarAnel:()=>{if(G.boss){G.boss.bossPhase=Math.max(2,G.boss.bossPhase);G.boss.radialT=0.01;G.boss.chargeT=99;}},
   orbes:()=>orbs.length,
-  darMoedas:n=>{META.coins+=n;saveMeta();renderLobby();}
+  darMoedas:n=>{META.coins+=n;saveMeta();renderLobby();},
+  bossLearn:()=>({perfil:learnProfile(),resumo:learnSummary(),bruto:JSON.parse(JSON.stringify(META.bossLearn)),
+    desejada:G.boss?G.boss.learnDesired:null,mostrado:G.boss?G.boss.learnedShown:null}),
+  ensinarBoss:patch=>{Object.assign(META.bossLearn,patch||{});saveMeta();syncConfigUI();return learnProfile();}
 };
 
 /* ---------------- paisagem: trava de orientação + pausa ao virar em pé ---------------- */
