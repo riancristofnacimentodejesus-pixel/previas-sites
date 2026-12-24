@@ -11,45 +11,100 @@ button{font-family:inherit;cursor:pointer;color:#fff}
 #rotate{position:fixed;inset:0;display:none;place-items:center;background:radial-gradient(80% 80% at 50% 40%,#27354a,#0b0e13);z-index:99;text-align:center;padding:24px}
 #rotate .ph{font-size:64px;animation:rot 1.6s ease-in-out infinite}@keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
 @media(orientation:portrait){#rotate{display:grid}}
-/* ===== LOBBY ===== */
-#lobby{position:fixed;inset:0;z-index:10;pointer-events:none}
+/* ===== LOBBY (posicionamento estilo print de referência, identidade Véu Zero) ===== */
+#lobby{position:fixed;inset:0;z-index:10;pointer-events:none;font-style:italic}
 #lobby>*{pointer-events:auto}
-#topbar{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:flex-start;gap:10px}
-#profile{display:flex;gap:9px;align-items:center;padding:7px 14px 7px 7px;border-radius:16px;min-width:190px}
-#avatar{width:46px;height:46px;border-radius:12px;background:linear-gradient(145deg,#f5a623,#d35400);display:grid;place-items:center;font-size:24px;border:2px solid rgba(255,255,255,.5)}
-#profile b{font-size:16px;letter-spacing:.3px}#profile small{display:block;color:#ffd27a;font-weight:700}
-.xpbar{height:5px;background:rgba(255,255,255,.18);border-radius:3px;margin-top:4px;width:120px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb300,#ff7847);border-radius:3px}
-#currencies{margin-left:auto;display:flex;gap:8px}
-.cur{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;font-weight:800;font-size:15px}
-.cur span{font-size:17px}
-#leftMenu{position:absolute;left:10px;top:92px;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:272px}
-.menuBtn{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:linear-gradient(160deg,rgba(18,26,38,.85),rgba(10,14,20,.7));font-weight:800;font-size:14px;text-align:left;transition:transform .12s,background .12s;min-width:0;padding:9px 10px;font-size:13px}
-.menuBtn:active{transform:scale(.96)}.menuBtn i{font-style:normal;font-size:19px;width:26px;text-align:center}
-.menuBtn.hot{background:linear-gradient(160deg,rgba(245,166,35,.92),rgba(211,84,0,.88));color:#1c1005}
-.menuBtn{position:relative}.menuBtn[data-menu=inventario]{background:linear-gradient(160deg,rgba(245,190,60,.95),rgba(180,110,10,.9));color:#241503;border-color:rgba(255,230,160,.7)}.menuBtn em{position:absolute;top:-6px;right:-3px;background:#e63b2e;color:#fff;font-style:normal;font-size:9px;font-weight:1000;padding:2px 6px;border-radius:999px;letter-spacing:.5px}
-#rightPanel{position:absolute;right:10px;top:80px;width:176px;border-radius:16px;padding:9px;max-height:calc(100% - 252px);overflow-y:auto;z-index:3}
-#rightPanel h4{margin:2px 2px 8px;font-size:13px;letter-spacing:1.2px;color:#ffd27a}
-.friend{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:10px;font-size:13px;font-weight:700}
-.friend .dot{width:9px;height:9px;border-radius:50%;background:#2ee66b;box-shadow:0 0 8px #2ee66b}.friend .dot.off{background:#666;box-shadow:none}
-.friend button{margin-left:auto;background:#f5a623;color:#1c1005;border:0;border-radius:8px;font-weight:900;padding:4px 9px;font-size:12px}
-#teamBar{position:absolute;left:46%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:7px;align-items:center;z-index:2}
-.slot{width:90px;padding:7px 8px;border-radius:14px;text-align:center;font-size:12px;font-weight:800}
-.slot small{display:block;color:#9fd8ff;font-weight:700;margin-top:2px}.slot.empty{opacity:.55;border-style:dashed}
-.slot.ready{outline:2px solid #2ee66b}
-#playBox{position:absolute;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));text-align:right;z-index:4}
-#modeBtn{display:block;margin-left:auto;margin-bottom:7px;padding:8px 15px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(160deg,rgba(18,26,38,.9),rgba(10,14,20,.75));font-weight:900;font-size:15px;text-align:left}
-#modeBtn small{display:block;color:#ffd27a;font-size:11px;letter-spacing:1px}
-#btnPlay{padding:14px 48px;font-size:25px;font-weight:1000;letter-spacing:2px;color:#201203;border:0;border-radius:18px;background:linear-gradient(180deg,#ffd34d,#f58a07);box-shadow:0 12px 34px rgba(245,138,7,.5),inset 0 2px 0 rgba(255,255,255,.7);animation:pulse 1.8s ease-in-out infinite}
-#btnPlay:active{transform:scale(.96)}@keyframes pulse{0%,100%{box-shadow:0 12px 34px rgba(245,138,7,.45)}50%{box-shadow:0 12px 46px rgba(245,138,7,.85)}}
-#readyBtn{margin-top:7px;padding:9px 20px;border-radius:13px;border:1px solid rgba(255,255,255,.25);background:rgba(20,30,44,.85);font-weight:900}
-#readyBtn.on{background:#1d9e4b}
-#lobbyChat{position:absolute;left:10px;bottom:calc(8px + env(safe-area-inset-bottom));width:208px;border-radius:13px;padding:6px;z-index:2}
-#chatLog{height:30px;overflow:hidden;font-size:11px;line-height:1.35;color:#dbe7f5}
-#chatRow{display:flex;gap:6px;margin-top:6px}#chatRow input{flex:1;min-width:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:9px;color:#fff;padding:6px 8px;font-size:12px}
-#chatRow button{background:#f5a623;color:#1c1005;border:0;border-radius:9px;font-weight:900;padding:0 13px}
-#gameTitle{position:absolute;top:78px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 4px 24px rgba(0,0,0,.8)}
-#gameTitle b{font-size:34px;letter-spacing:6px;font-weight:1000;background:linear-gradient(180deg,#fff,#ffd27a);-webkit-background-clip:text;background-clip:text;color:transparent}
-#gameTitle small{display:block;letter-spacing:4px;font-size:10px;color:#cfe3f7;font-weight:800}
+#lobby button{font-style:italic}
+/* topo: perfil + moedas à esquerda */
+#topbar{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:flex-start;pointer-events:none}
+#topbar>*{pointer-events:auto}
+#profile{display:flex;gap:8px;align-items:center;padding:4px 26px 4px 5px;height:42px;min-width:196px;
+ background:linear-gradient(180deg,rgba(52,58,66,.92),rgba(24,28,34,.92));clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+#avatar{width:34px;height:34px;background:linear-gradient(145deg,#f5a623,#d35400);display:grid;place-items:center;font-size:19px;border:1.5px solid rgba(255,255,255,.65)}
+#profile b{font-size:14px;letter-spacing:.3px;line-height:1.05}#profile small{display:block;color:#ffd27a;font-weight:800;font-size:10.5px}
+.xpbar{height:4px;background:rgba(255,255,255,.2);margin-top:3px;width:104px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb300,#ff7847)}
+#currencies{display:flex;gap:0;margin-left:2px}
+.cur{display:flex;align-items:center;gap:6px;padding:7px 22px 7px 12px;height:34px;font-weight:900;font-size:14px;
+ background:linear-gradient(180deg,rgba(52,58,66,.88),rgba(24,28,34,.88));clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.cur span{font-size:15px}.cur b{color:#ffd94d}.cur.gem b{color:#7fe3ff}
+/* logo + ícones topo direito */
+#logoBox{margin-left:auto;text-align:right;padding:5px 10px 0 0}
+#logoBox b{font-size:21px;font-weight:1000;letter-spacing:2.5px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+#logoBox b em{font-style:italic;color:#ffb300}
+#topIcons{display:flex;gap:4px;justify-content:flex-end;margin-top:1px}
+#topIcons button{width:27px;height:24px;border:0;background:rgba(20,24,30,.55);font-size:13px;display:grid;place-items:center;position:relative}
+#topIcons button em{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#ff7a1a}
+/* faixa de aviso sob o perfil */
+#ticker{position:absolute;top:44px;left:0;max-width:47%;padding:2.5px 26px 2.5px 10px;font-size:10.5px;font-weight:800;color:#ffe2a8;
+ background:linear-gradient(90deg,rgba(16,20,26,.78),rgba(16,20,26,.35));clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);white-space:nowrap;overflow:hidden}
+/* banners de evento topo esquerdo */
+#banners{position:absolute;left:6px;top:60px;width:318px}
+#bannerRow{display:flex;gap:4px}
+.banner{border:1.5px solid rgba(255,255,255,.75);padding:0;overflow:hidden;text-align:left;position:relative;height:47px;flex:1}
+.banner b{position:absolute;left:6px;bottom:4px;font-size:11.5px;font-weight:1000;letter-spacing:.4px;text-shadow:0 2px 6px #000;line-height:1.05}
+.banner i{position:absolute;right:4px;top:2px;font-size:25px;font-style:normal;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.banner small{position:absolute;left:6px;top:4px;font-size:8.5px;font-weight:1000;background:#e63b2e;padding:1px 5px;letter-spacing:.6px}
+#bannerEv{background:linear-gradient(120deg,#ffb300,#ff5e1a 60%,#8a1c5c)}
+#bannerLoja{background:linear-gradient(120deg,#7b2ff7,#2e9bff)}
+#bannerBig{margin:4px 0 0 88px;width:230px;height:49px;background:linear-gradient(115deg,#0d3b2e,#12805c 55%,#0a2530)}
+#bannerBig b{font-size:21px;letter-spacing:2px;left:12px;bottom:12px}
+#bannerBig i{font-size:38px;right:10px;top:6px}
+/* menu vertical esquerdo */
+#leftMenu{position:absolute;left:0;top:163px;width:154px;display:flex;flex-direction:column}
+.menuBtn{display:flex;align-items:center;gap:7px;height:27px;white-space:nowrap;padding:0 8px 0 10px;border:0;background:transparent;
+ font-weight:1000;font-size:13px;letter-spacing:.4px;text-align:left;color:#fff;text-shadow:0 2px 7px rgba(0,0,0,.85);position:relative;transition:transform .1s}
+.menuBtn i{font-style:normal;font-size:16px;width:22px;text-align:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
+.menuBtn:active{transform:translateX(4px) scale(.97)}
+.menuBtn.hot{color:#ffb300}
+.menuBtn em{position:absolute;top:3px;right:14px;width:7px;height:7px;border-radius:50%;background:#ff7a1a;font-style:normal}
+/* passe inferior esquerdo (cartão) */
+#passCard{position:absolute;left:158px;bottom:6px;width:72px;height:96px;border:0;padding:0;background:transparent;text-align:center}
+#passCard .ribbon{display:block;background:linear-gradient(90deg,#e8e8e8,#b9c2cc);color:#222;font-size:9.5px;font-weight:1000;letter-spacing:.8px;padding:2px 0;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 100%,0 100%)}
+#passCard .art{display:grid;place-items:center;height:66px;margin-top:2px;font-size:37px;
+ background:linear-gradient(165deg,#3a2a10,#14100a 55%,#4a3208);border:1.5px solid #ffb300;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);box-shadow:0 8px 22px rgba(0,0,0,.55)}
+#passCard .lvl{display:block;margin-top:2px;font-size:9.5px;font-weight:1000;color:#ffd94d;text-shadow:0 2px 6px #000}
+/* chat inferior esquerdo */
+#lobbyChat{position:absolute;left:6px;bottom:6px;width:150px;padding:4px 6px;background:rgba(12,16,22,.55);border-radius:8px}
+#chatLog{height:15px;overflow:hidden;font-size:10px;line-height:1.3;color:#dbe7f5;white-space:nowrap;text-overflow:ellipsis}
+#chatRow{display:flex;gap:4px;margin-top:3px}#chatRow input{flex:1;min-width:0;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:6px;color:#fff;padding:4px 7px;font-size:11px}
+#chatRow button{background:#f5a623;color:#1c1005;border:0;border-radius:6px;font-weight:900;padding:0 10px}
+/* equipe: vagas embaixo, centro */
+#teamBar{position:absolute;left:47%;transform:translateX(-50%);bottom:8px;display:flex;gap:5px;align-items:flex-end;z-index:2}
+.slot{width:74px;padding:5px 6px;text-align:center;font-size:11px;font-weight:900;background:rgba(14,18,24,.62);
+ clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);text-shadow:0 1px 5px #000}
+.slot small{display:block;color:#9fd8ff;font-weight:800;margin-top:1px;font-size:9.5px}.slot.empty{opacity:.6}
+.slot.ready{box-shadow:inset 0 0 0 2px #2ee66b}
+/* amigos (abre pelo ícone, sobre o cenário à direita) */
+#rightPanel{position:absolute;right:52px;top:150px;width:188px;padding:10px;max-height:46%;overflow-y:auto;z-index:6;display:none;
+ background:linear-gradient(165deg,rgba(18,24,34,.94),rgba(10,14,20,.92));border:1px solid rgba(255,255,255,.2);border-radius:14px}
+#rightPanel h4{margin:0 2px 7px;font-size:12.5px;letter-spacing:1.2px;color:#ffd27a}
+.friend{display:flex;align-items:center;gap:7px;padding:5px 3px;font-size:12.5px;font-weight:800}
+.friend .dot{width:9px;height:9px;border-radius:50%;background:#2ee66b;box-shadow:0 0 8px #2ee66b;flex:none}.friend .dot.off{background:#666;box-shadow:none}
+.friend small{color:#9fb4c9}.friend button{margin-left:auto;background:#f5a623;color:#1c1005;border:0;border-radius:7px;font-weight:900;padding:4px 9px;font-size:11.5px}
+/* modo + convidar topo direito */
+#modeBox{position:absolute;right:0;top:56px;width:252px;text-align:right;z-index:4}
+#modeBtn{display:block;width:100%;border:0;padding:7px 16px 8px 34px;text-align:right;color:#1b1e24;
+ background:linear-gradient(180deg,#f4f6f8,#c9d1da);clip-path:polygon(30px 0,100% 0,100% 100%,0 100%);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#modeBtn small{display:block;font-size:9px;font-weight:1000;letter-spacing:2px;color:#8a5a00}
+#modeBtn #modeName{display:block;font-size:19px;font-weight:1000;letter-spacing:.6px;line-height:1.08}
+#modeBtn #mapName{display:block;font-size:11.5px;font-weight:800;color:#4a5560}
+#inviteRow{display:flex;justify-content:flex-end;gap:5px;margin-top:5px}
+#btnRooms,#readyBtn{border:0;padding:6px 18px 6px 24px;font-weight:1000;font-size:12.5px;letter-spacing:.8px;color:#1b1e24;
+ background:linear-gradient(180deg,#eef1f4,#c2ccd6);clip-path:polygon(16px 0,100% 0,100% 100%,0 100%)}
+#readyBtn.on{background:linear-gradient(180deg,#37d67a,#159947);color:#fff}
+/* ícones coluna direita */
+#rightIcons{position:absolute;right:7px;top:158px;display:flex;flex-direction:column;gap:11px;z-index:3}
+#rightIcons button{width:38px;height:38px;border:0;background:transparent;font-size:21px;display:grid;place-items:center;position:relative;filter:drop-shadow(0 3px 6px rgba(0,0,0,.7))}
+#rightIcons button small{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:1000;color:#fff;text-shadow:0 1px 5px #000;letter-spacing:.4px;white-space:nowrap}
+#rightIcons button em{position:absolute;top:0;right:2px;width:8px;height:8px;border-radius:50%;background:#ff7a1a}
+/* COMEÇAR gigante inferior direito */
+#playBox{position:absolute;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;gap:7px}
+#btnCube{width:46px;height:46px;margin-bottom:7px;border:0;font-size:24px;display:grid;place-items:center;
+ background:linear-gradient(150deg,#5a4bd8,#2c1e8f);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%);box-shadow:0 8px 20px rgba(0,0,0,.5)}
+#btnPlay{width:238px;height:60px;border:0;font-size:29px;font-weight:1000;letter-spacing:2.5px;color:#fff;font-style:italic;
+ background:linear-gradient(180deg,#ffb300,#ff7a00 60%,#f25c05);clip-path:polygon(26px 0,100% 0,100% 100%,0 100%);
+ text-shadow:0 2px 8px rgba(120,40,0,.55);box-shadow:-8px 10px 30px rgba(245,110,0,.45);animation:pulse 1.8s ease-in-out infinite;padding-left:22px}
+#btnPlay:active{transform:scale(.97)}@keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.14)}}
 /* ===== PAINÉIS ===== */
 #panelWrap{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(4,7,11,.55);backdrop-filter:blur(3px)}
 #panel{width:min(680px,94vw);max-height:88vh;overflow:auto;border-radius:22px;padding:18px;animation:up .22s ease}
@@ -115,11 +170,22 @@ input[type=range]{accent-color:#f5a623;width:150px}
 #loading{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(90% 90% at 50% 35%,#2a3c55,#0b0e13);text-align:center}
 #loading b{font-size:42px;letter-spacing:7px}#loadBar{width:min(420px,80vw);height:10px;background:rgba(255,255,255,.15);border-radius:6px;margin:18px auto;overflow:hidden}
 #loadBar i{display:block;height:100%;width:5%;background:linear-gradient(90deg,#ffb300,#ff7847);transition:width .2s}
-@media(max-height:480px){.menuBtn{padding:6px 8px;font-size:12px}#leftMenu{top:78px;gap:4px;width:252px}#rightPanel{top:74px;width:164px;padding:8px;max-height:calc(100% - 232px)}.friend{padding:3px 2px;font-size:12px}#chatLog{height:30px;font-size:11px}#gameTitle{display:none}.slot{width:82px}#btnPlay{padding:11px 38px;font-size:22px}#modeBtn{padding:6px 12px;font-size:13px}#readyBtn{padding:7px 16px}}
-@media(max-width:820px){#leftMenu{top:70px;width:218px;gap:4px}.menuBtn{font-size:11px;padding:6px 7px}.menuBtn i{font-size:15px;width:19px}
-#lobbyChat{width:170px}#chatLog{height:22px}.slot{width:64px;font-size:10px;padding:5px 4px}
-#teamBar{left:44%;gap:5px}#playBox{transform:scale(.88);transform-origin:bottom right}
-#profile{min-width:158px;padding:5px 10px 5px 5px}#avatar{width:38px;height:38px}.cur{padding:7px 10px;font-size:13px}}
+@media(max-height:400px){
+ #banners{top:54px;width:272px}.banner{height:38px}#bannerBig{margin-left:76px;width:196px;height:40px}#bannerBig b{font-size:17px;bottom:9px}
+ #leftMenu{top:139px}.menuBtn{height:23px;font-size:11.5px}.menuBtn i{font-size:14px}
+ #passCard{left:138px;height:82px;width:62px}#passCard .art{height:52px;font-size:29px}
+ #modeBox{top:59px;width:230px}#modeBtn #modeName{font-size:15.5px;white-space:nowrap}#modeBtn #mapName{white-space:nowrap;font-size:10.5px}
+ #rightIcons{top:166px;gap:7px}#rightIcons button{width:29px;height:29px;font-size:17px}
+ #btnPlay{width:198px;height:50px;font-size:24px}#btnCube{width:38px;height:38px;font-size:20px}
+ .slot{width:60px;font-size:10px}#teamBar{left:45%}
+ #profile{min-width:168px}#ticker{display:none}}
+@media(max-width:820px){
+ #banners{width:262px}#bannerBig{margin-left:70px;width:192px}
+ #leftMenu{width:132px}.menuBtn{font-size:12px;gap:6px}
+ #passCard{left:134px}
+ #modeBox{width:214px}
+ #lobbyChat{width:124px}
+ .slot{width:58px}}
 </style></head><body>
 <canvas id="gl"></canvas><div id="hurt"></div>
 <div id="rotate"><div><div class="ph">📱</div><h2>Vira o celular</h2><p>O Véu Zero joga deitado, igual jogo de tiro de verdade.</p></div></div>
@@ -127,19 +193,41 @@ input[type=range]{accent-color:#f5a623;width:150px}
 
 <div id="lobby" style="display:none">
  <div id="topbar">
-  <div id="profile" class="glass"><div id="avatar">🪖</div><div><b id="pName">Ryan</b><small id="pLevel">Nv. 1 · Bronze</small><div class="xpbar"><i id="xpFill" style="width:20%"></i></div></div></div>
-  <div id="currencies"><div class="cur glass"><span>🪙</span><b id="coins">0</b></div><div class="cur glass"><span>💎</span><b id="gems">0</b></div></div>
+  <div id="profile"><div id="avatar">🪖</div><div><b id="pName">Ryan</b><small id="pLevel">Nv. 1 · Bronze</small><div class="xpbar"><i id="xpFill" style="width:20%"></i></div></div></div>
+  <div id="currencies"><div class="cur"><span>🪙</span><b id="coins">0</b></div><div class="cur gem"><span>💎</span><b id="gems">0</b></div></div>
+  <div id="logoBox"><b>VÉU <em>ZERO</em></b>
+   <div id="topIcons">
+    <button id="icoFriends" title="Amigos">👥<em></em></button>
+    <button data-menu="missoes" title="Missões">✉️<em></em></button>
+    <button data-menu="config" title="Configurações">⚙️</button>
+   </div></div>
  </div>
- <div id="gameTitle"><b>VÉU ZERO</b><small>TIRO ONLINE 3D</small></div>
+ <div id="ticker">🎉 Evento do Véu ativo · crie uma sala e convide os amigos</div>
+ <div id="banners">
+  <div id="bannerRow">
+   <button class="banner" id="bannerEv" data-menu="eventos"><small>EVENTO</small><i>🎡</i><b>TROCA<br>DE TOKENS</b></button>
+   <button class="banner" id="bannerLoja" data-menu="loja"><small>-50%</small><i>🛍️</i><b>DESCONTO<br>DA LOJA</b></button>
+  </div>
+  <button class="banner" id="bannerBig" data-menu="eventos"><i>🪂</i><b>VÉU ZERO</b></button>
+ </div>
  <nav id="leftMenu"></nav>
- <div id="rightPanel" class="glass"><h4>👥 AMIGOS / EQUIPE</h4><div id="friendList"></div>
-  <button class="pillBtn" id="btnRooms" style="width:100%;margin-top:8px">🌐 Salas online</button></div>
- <div id="lobbyChat" class="glass"><div id="chatLog"></div><div id="chatRow"><input id="chatInput" maxlength="90" placeholder="Chat da equipe…"><button id="chatSend">➤</button></div></div>
+ <button id="passCard" data-menu="passe"><span class="ribbon">PASSE VÉU</span><span class="art">🎫</span><span class="lvl" id="passLvl">TEMPORADA 1</span></button>
+ <div id="lobbyChat"><div id="chatLog"></div><div id="chatRow"><input id="chatInput" maxlength="90" placeholder="Chat da equipe…"><button id="chatSend">➤</button></div></div>
  <div id="teamBar"></div>
+ <div id="rightPanel"><h4>👥 AMIGOS / EQUIPE</h4><div id="friendList"></div></div>
+ <div id="modeBox">
+  <button id="modeBtn"><small>MODO DE JOGO ▾</small><span id="modeName">Battle Royale</span><span id="mapName">Cidade do Porto</span></button>
+  <div id="inviteRow"><button id="readyBtn">PRONTO</button><button id="btnRooms">➤ CONVIDAR</button></div>
+ </div>
+ <div id="rightIcons">
+  <button data-menu="ranking" title="Ranking">🏆<small>Ranking</small></button>
+  <button data-menu="missoes" title="Missões">📋<em></em><small>Missões</small></button>
+  <button data-menu="eventos" title="Eventos">🎉<small>Eventos</small></button>
+  <button data-menu="personalizacao" title="Personalização">🎨<small>Estilo</small></button>
+ </div>
  <div id="playBox">
-  <button id="modeBtn"><small>MODO DE JOGO</small><span id="modeName">Battle Royale</span> ▾</button>
-  <button id="btnPlay">JOGAR</button><br>
-  <button id="readyBtn">PRONTO</button>
+  <button id="btnCube" data-menu="colecao" title="Coleção">🎁</button>
+  <button id="btnPlay">COMEÇAR</button>
  </div>
 </div>
 
@@ -172,7 +260,7 @@ const ASSETS={"soldier": "upTT8w9NupTT8w9N05aC81pL05aC81pLB5br8z1OB5br8z1OB5br8z
 /* ================= PERFIL / DADOS ================= */
 const DEF={name:'Ryan',level:1,xp:20,coins:2500,gems:25,kills:0,wins:0,matches:0,rankPts:0,
  char:'vega',skin:'camu',hair:'#201812',helmet:true,owned:['vega','camu','rifle'],weapon:'rifle',
- quality:'media',sens:1,fov:72,fpsCap:60,sound:true,music:true,camera:'tpp',friends:[],missions:{},passClaimed:[],events:{}};
+ quality:'media',pet:'gato',pets:['gato'],sens:1,fov:72,fpsCap:60,sound:true,music:true,camera:'tpp',friends:[],missions:{},passClaimed:[],events:{}};
 let P;try{P=Object.assign({},DEF,JSON.parse(localStorage.getItem('veu-zero-v1')||'{}'))}catch(e){P={...DEF}}
 const save=()=>{try{localStorage.setItem('veu-zero-v1',JSON.stringify(P))}catch(e){}};
 const CHARS=[{id:'vega',n:'Vega',ico:'🪖',d:'Operadora de assalto, uniforme camuflado',price:0,tint:[1,1,1],skin:'#c98d64'},
@@ -200,9 +288,11 @@ const MAPS=[{id:'porto',n:'Cidade do Porto',ico:'🏙️',hour:15.4,ground:'gras
  {id:'futurista',n:'Complexo Neon',ico:'🌃',hour:21.5,ground:'asphalt',fog:[.16,.2,.34],d:'Noite, luzes da cidade'},
  {id:'neve',n:'Montanhas Nevadas',ico:'🏔️',hour:11,ground:'snow',fog:[.85,.9,.96],d:'Neve e vento frio'}];
 let modeSel='br',mapSel='porto',customCfg={bots:12,diff:1,hour:17,zone:true,rain:false};
-const MENUS=[['loja','🛒','Loja'],['passe','🎫','Passe'],['missoes','📋','Missões'],['eventos','🎉','Eventos'],
- ['personagens','🧍','Personagens'],['personalizacao','🎨','Personalização'],['colecao','🏅','Coleção'],['ranking','🏆','Ranking'],
- ['inventario','🏦','Cofre'],['config','⚙️','Configurações']];
+const MENUS=[['loja','🛒','LOJA'],['sorte','🎡','SORTE ROYALE'],['personagens','🧍','PERSONAGEM'],
+ ['inventario','🏦','COFRE'],['pet','🐾','PET'],['colecao','📦','COLEÇÃO'],['armas','🔫','ARMAS']];
+const PETS=[{id:'gato',n:'Gato do Porto',ico:'🐱',price:0,col:[.92,.88,.82],acc:[.25,.3,.75],d:'Companheiro fiel do lobby'},
+ {id:'cachorro',n:'Cachorro Bravo',ico:'🐶',price:900,col:[.72,.5,.3],acc:[.8,.2,.15],d:'Latido que espanta bot'},
+ {id:'raposa',n:'Raposa do Véu',ico:'🦊',price:1600,col:[.95,.5,.18],acc:[.15,.15,.2],d:'Rara e estilosa'}];
 const MISSIONS=[{id:'m1',n:'Primeiros tiros',d:'Elimine 5 oponentes',goal:5,key:'kills',reward:300},
  {id:'m2',n:'Sobrevivente',d:'Jogue 3 partidas',goal:3,key:'matches',reward:400},
  {id:'m3',n:'Campeão',d:'Vença 1 partida',goal:1,key:'wins',reward:800},
@@ -211,7 +301,8 @@ let toastT=null;function toast(m){const t=$('toast');t.textContent=m;t.style.dis
 function rankName(pts){return pts>=1200?'Mestre':pts>=700?'Diamante':pts>=400?'Platina':pts>=200?'Ouro':pts>=80?'Prata':'Bronze'}
 function refreshTop(){$('pName').textContent=P.name;$('coins').textContent=P.coins;$('gems').textContent=P.gems;
  $('pLevel').textContent='Nv. '+P.level+' · '+rankName(P.rankPts);$('xpFill').style.width=clamp(P.xp%100,4,100)+'%';
- $('modeName').textContent=MODES.find(m=>m.id===modeSel).n+' · '+MAPS.find(m=>m.id===mapSel).n}
+ $('modeName').textContent=(modeSel==='br'?'MODO CLÁSSICO':MODES.find(m=>m.id===modeSel).n.toUpperCase());
+ $('mapName').textContent=MAPS.find(m=>m.id===mapSel).n+' · '+MODES.find(m=>m.id===modeSel).n}
 function addXp(n){P.xp+=n;while(P.xp>=P.level*100){P.xp-=P.level*100;P.level++;toast('⬆️ Nível '+P.level+'!')}save();refreshTop()}
 function buy(item){const price=item.price||0,gems=item.gems||0;
  if(P.owned.includes(item.id)){toast('Já é seu!');return false}
@@ -291,10 +382,43 @@ function panelConfig(){openPanel('⚙️ Configurações',`
  $('cfgSens').oninput=e=>{P.sens=+e.target.value;$('sensVal').textContent=P.sens.toFixed(2);save()};
  $('cfgFov').oninput=e=>{P.fov=+e.target.value;$('fovVal').textContent=P.fov;save()};
  $('cfgSound').onclick=()=>{P.sound=!P.sound;save();panelConfig()}}
-const PANELS={loja:panelLoja,personagens:panelPersonagens,inventario:panelInventario,personalizacao:panelPersonalizacao,
+
+function panelArmas(){openPanel('🔫 Armas','<div class="grid">'+Object.keys(WEAPONS).map(id=>{const w=WEAPONS[id];
+  return card(w.ico,w.n,w.d+' · dano '+w.dmg+' · capa ×'+w.head,
+  `<button data-buy="weapon:${id}">${P.weapon===id?'EQUIPADA':P.owned.includes(id)?'EQUIPAR':'🪙 '+w.price}</button>`,P.weapon===id)}).join('')+
+  '</div><p class="note">A arma equipada entra com você na partida. No mapa dá pra pegar outras do chão.</p>');bindBuysArmas()}
+function bindBuysArmas(){document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const id=b.dataset.buy.split(':')[1];
+  const w=WEAPONS[id];if(P.owned.includes(id)||buy({id,n:w.n,price:w.price})){P.weapon=id;save();panelArmas()}})}
+function panelPet(){openPanel('🐾 Pet','<div class="grid">'+PETS.map(pt=>card(pt.ico,pt.n,pt.d,
+  `<button data-pet="${pt.id}">${P.pet===pt.id?'COM VOCÊ':(P.pets||[]).includes(pt.id)?'CHAMAR':'🪙 '+pt.price}</button>`,P.pet===pt.id)).join('')+
+  '</div><p class="note">Seu pet fica do seu lado no lobby.</p>');
+ document.querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{const pt=PETS.find(x=>x.id===b.dataset.pet);
+  P.pets=P.pets||['gato'];
+  if(P.pets.includes(pt.id)||buy({id:'pet:'+pt.id,n:pt.n,price:pt.price})){if(!P.pets.includes(pt.id))P.pets.push(pt.id);
+   P.pet=pt.id;save();panelPet();toast(pt.ico+' '+pt.n+' no lobby!')}})}
+function panelSorte(){openPanel('🎡 Sorte Royale',`
+  <div style="text-align:center;padding:6px 0 2px"><div id="sorteIco" style="font-size:74px;line-height:1.1">🎡</div>
+  <p class="note">Gire por <b>🪙 300</b> e ganhe moedas, gemas ou até uma skin.<br>Seu saldo: <b>🪙 ${P.coins}</b> · <b>💎 ${P.gems}</b></p>
+  <button class="bigBtn" id="sorteSpin" style="max-width:280px">GIRAR · 🪙 300</button>
+  <p class="note" id="sorteOut"></p></div>`);
+ $('sorteSpin').onclick=()=>{if(P.coins<300){toast('Sem moedas 😕 joga uma partida pra ganhar');return}
+  P.coins-=300;const ico=$('sorteIco'),out=$('sorteOut'),btn=$('sorteSpin');btn.disabled=true;
+  const faces=['🎡','🪙','💎','👑','🎨','🧍','⭐'];let n=0;
+  const iv=setInterval(()=>{ico.textContent=faces[n++%faces.length]},90);
+  setTimeout(()=>{clearInterval(iv);const r=Math.random();let msg;
+   if(r<.42){const v=200+Math.floor(Math.random()*5)*100;P.coins+=v;ico.textContent='🪙';msg='🎉 Ganhou 🪙 '+v+' moedas!'}
+   else if(r<.68){const v=5+Math.floor(Math.random()*3)*5;P.gems+=v;ico.textContent='💎';msg='🎉 Ganhou 💎 '+v+' gemas!'}
+   else if(r<.86){const locked=SKINS.filter(x=>!P.owned.includes(x.id)&&!x.gems);
+    if(locked.length){const sk=locked[0];P.owned.push(sk.id);ico.textContent=sk.ico;msg='🎉 Skin nova: '+sk.n+'!'}
+    else{P.coins+=800;ico.textContent='👑';msg='🎉 Jackpot 🪙 800 moedas!'}}
+   else{P.coins+=1000;ico.textContent='👑';msg='👑 JACKPOT! 🪙 1000 moedas!'}
+   out.textContent=msg;save();refreshTop();btn.disabled=false;
+   btn.textContent='GIRAR DE NOVO · 🪙 300'},950)}}
+const PANELS={loja:panelLoja,sorte:panelSorte,pet:panelPet,armas:panelArmas,personagens:panelPersonagens,inventario:panelInventario,personalizacao:panelPersonalizacao,
  passe:panelPasse,missoes:panelMissoes,eventos:panelEventos,colecao:panelColecao,ranking:panelRanking,config:panelConfig};
-$('leftMenu').innerHTML=MENUS.map(([id,ico,n],i)=>`<button class="menuBtn${i===0?' hot':''}" data-menu="${id}"><i>${ico}</i>${n}${id==='passe'?'<em>NOVO</em>':id==='eventos'?'<em>HOJE</em>':''}</button>`).join('');
+$('leftMenu').innerHTML=MENUS.map(([id,ico,n],i)=>`<button class="menuBtn${i===0?' hot':''}" data-menu="${id}"><i>${ico}</i>${n}${['sorte','pet','armas'].includes(id)?'<em></em>':''}</button>`).join('');
 document.querySelectorAll('[data-menu]').forEach(b=>b.onclick=()=>PANELS[b.dataset.menu]());
+$('icoFriends').onclick=()=>{const rp=$('rightPanel');rp.style.display=rp.style.display==='block'?'none':'block'};
 function panelModos(){openPanel('🎮 Modo e mapa','<h3>Modo</h3><div class="grid">'+MODES.map(m=>card(m.ico,m.n,m.d,
  `<button data-mode="${m.id}">${modeSel===m.id?'SELECIONADO':'JOGAR NESTE'}</button>`,modeSel===m.id)).join('')+
  '</div><h3>Mapa</h3><div class="grid">'+MAPS.map(m=>card(m.ico,m.n,m.d,`<button data-map="${m.id}">${mapSel===m.id?'SELECIONADO':'ESCOLHER'}</button>`,mapSel===m.id)).join('')+'</div>'+
@@ -830,8 +954,8 @@ function renderTeam(){const slots=[{name:P.name,ready:MP.ready,me:true,host:MP.h
  ...[...MP.remotos.values()].slice(0,3).map(r=>({name:r.name,ready:r.ready,host:r.host}))];
  while(slots.length<4)slots.push(null);
  $('teamBar').innerHTML=slots.map(s=>s?`<div class="slot glass${s.ready?' ready':''}">${s.host?'👑 ':''}${s.name}
-  <small>${s.me?'você':''}${s.ready?' · PRONTO ✓':' · aguardando'}</small></div>`
- :'<div class="slot glass empty">Vaga livre<small>convida um amigo</small></div>').join('')+
+  <small>${s.ready?'PRONTO ✓':s.me?'você':'aguardando'}</small></div>`
+ :'<div class="slot glass empty">Vaga livre<small>convidar</small></div>').join('')+
  (MP.ativo?`<div class="slot glass">🌐 ${MP.sala}<small>${MP.conectado?'online':'conectando…'}</small></div>`:'')}
 function chatAdd(who,text){const log=$('chatLog');const d=document.createElement('div');
  d.innerHTML='<b style="color:#ffd27a"></b> ';d.querySelector('b').textContent=who+':';
@@ -844,7 +968,7 @@ $('chatSend').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(
 $('readyBtn').onclick=()=>{MP.ready=!MP.ready;$('readyBtn').textContent=MP.ready?'PRONTO ✓':'PRONTO';
  $('readyBtn').classList.toggle('on',MP.ready);renderTeam();
  if(MP.ativo)mpSend({t:'ready',id:MP.id,ready:MP.ready});
- else toast(MP.ready?'Pronto! Aperta JOGAR ou cria uma sala 🌐':'Não pronto')};
+ else toast(MP.ready?'Pronto! Aperta COMEÇAR ou convida os amigos 🌐':'Não pronto')};
 /* ================= ÁUDIO SINTETIZADO ================= */
 let AC=null;function audio(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
  if(AC&&AC.state==='suspended')AC.resume();return AC}
@@ -1356,22 +1480,75 @@ function applyQuality(){const dpr={baixa:.62,media:.85,alta:1.15,ultra:1.5}[P.qu
 addEventListener('resize',applyQuality);
 function viewMatrix(cam,yaw,pitch){const r=mul(rotX(-pitch),rotY(-yaw));
  return mul(r,trs(-cam[0],-cam[1],-cam[2]))}
-function renderLobby(dt){hour=15.2;const cam=[Math.sin(lobbyYaw)*4.9,2.15,16+Math.cos(lobbyYaw)*4.9];
- const lookYaw=Math.atan2(-(0-cam[0]),-(16-cam[2]));
- VP=mul(persp(1.02,cv.width/cv.height,.1,700),viewMatrix(cam,lookYaw,-.16));
- drawSky(cam);drawWorld(0,16);
- // plataforma
- cylAt(0,.16,16,2.7,.32,TEX.concrete,[.78,.75,.7]);
- drawGeo(PRIM.cyl,mul(trs(0,.34,16),scl(5.1,.06,5.1)),TEX.metal,[.95,.62,.18]);
+
+function drawPalm(x,z,s,lean){const topX=x+lean*s;
+ cylAt(x+lean*s*.4,1.9*s,z,.17*s,3.9*s,TEX.wood,[.6,.48,.34],0,lean*.55);
+ for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.4;
+  const lx=topX+Math.cos(a)*1.25*s,lz=z+Math.sin(a)*1.25*s;
+  drawGeo(PRIM.sph,mul(trs(lx,3.95*s-Math.abs(Math.sin(a))*.18*s,lz),mul(rotY(-a),mul(rotZ(.55),scl(3.4*s,.26*s,.55*s)))),TEX.leaf,[.85,1.05,.8])}
+ sphAt(topX,3.72*s,z,.2*s,TEX.wood,[.5,.38,.22])}
+function drawPet(x,y,z){const pt=PETS.find(q=>q.id===P.pet)||PETS[0];const k=.72;
+ const hop=Math.abs(Math.sin(G.t*2.6))*.05,wag=Math.sin(G.t*7)*.5,by=y+hop;
+ sphAt(x,by+.3*k,z,.27*k,TEX.white,pt.col,1.05);                       // corpo
+ sphAt(x,by+.62*k,z+.1*k,.21*k,TEX.white,pt.col);                        // cabeça
+ sphAt(x,by+.56*k,z+.29*k,.1*k,TEX.white,pt.col.map(v=>Math.min(1,v*1.12)),.8); // focinho
+ sphAt(x-.07*k,by+.66*k,z+.28*k,.03*k,TEX.white,[.08,.08,.1]);            // olhos
+ sphAt(x+.07*k,by+.66*k,z+.28*k,.03*k,TEX.white,[.08,.08,.1]);
+ sphAt(x,by+.585*k,z+.375*k,.034*k,TEX.white,[.15,.1,.12]);              // nariz
+ for(const sx of[-1,1]){drawGeo(PRIM.cone,mul(trs(x+sx*.12*k,by+.85*k,z+.06*k),mul(rotZ(-sx*.22),scl(.17*k,.3*k,.17*k))),TEX.white,pt.col);
+  cylAt(x+sx*.15*k,by+.13*k,z+.16*k,.055*k,.26*k,TEX.white,pt.col);          // patas frente
+  cylAt(x+sx*.16*k,by+.13*k,z-.15*k,.06*k,.26*k,TEX.white,pt.col)}           // patas trás
+ cylAt(x,by+.48*k,z-.3*k,.045*k,.5*k,TEX.white,pt.col,.9,wag);             // rabo balançando
+ cylAt(x,by+.5*k,z+.08*k,.17*k,.08*k,TEX.white,pt.acc);                   // coleira/roupinha
+ drawGeo(PRIM.cyl,mul(trs(x,by+.82*k,z+.06*k),scl(.36*k,.06*k,.36*k)),TEX.white,pt.acc)} // bonézinho
+function drawLobbyScene(){
+ // chão de terra/areia com caminho
+ drawGeo(PRIM.plane,mul(trs(0,0,-30),scl(340,1,340)),TEX.sand,[1.06,.94,.78]);
+ drawGeo(PRIM.plane,mul(trs(1.2,.02,-6),mul(rotY(.1),scl(9,1,70))),TEX.sand,[.88,.72,.52]);
+ // mar atrás, à esquerda
+ drawGeo(PRIM.plane,mul(trs(-72,.05,-40),scl(155,1,54)),TEX.water,[1.35,1.4,1.45]);
+ drawGeo(PRIM.plane,mul(trs(-30,.07,-30),mul(rotY(.35),scl(90,1,7))),TEX.sand,[1.12,1.02,.85]);
+ // montanhas no horizonte
+ const mounts=[[-110,-185,105,46],[-42,-198,130,56],[34,-190,120,50],[105,-180,110,44],[170,-160,100,38],[-175,-155,100,40]];
+ for(const[mx,mz,mr,mh]of mounts)drawGeo(PRIM.cone,mul(trs(mx,mh/2-3,mz),scl(mr*2,mh,mr*2)),TEX.leaf,[.72,.82,.78]);
+ // casinha com torre à direita (silhueta da vila)
+ boxAt(17,2.2,-26,7,4.4,6,TEX.wood,[.92,.8,.68],-.25);
+ drawGeo(PRIM.cone,mul(trs(17,6.4,-26),mul(rotY(-.25+Math.PI/4),scl(8.6,3.6,8.6))),TEX.roof,[.75,.42,.3]);
+ boxAt(21.5,4.6,-29,2.4,9.2,2.4,TEX.wood,[.88,.76,.64],-.25);
+ drawGeo(PRIM.cone,mul(trs(21.5,11.4,-29),mul(rotY(-.25+Math.PI/4),scl(3.6,4.6,3.6))),TEX.roof,[.7,.38,.28]);
+ boxAt(15.6,2.4,-22.9,1,1.4,.15,TEX.window,[1.1,1,.8],-.25);
+ // cerca branca à direita
+ for(let i=0;i<6;i++){const fx=8.5+i*1.55,fz=-9-i*.85;
+  boxAt(fx,.75,fz,.16,1.5,.16,TEX.white,[.95,.95,.93],.5)}
+ boxAt(12.4,1.05,-11.1,9.6,.14,.1,TEX.white,[.95,.95,.93],.5);
+ boxAt(12.4,.55,-11.1,9.6,.14,.1,TEX.white,[.92,.92,.9],.5);
+ // palmeiras e mato
+ drawPalm(-6.8,-9,1.25,.35);drawPalm(9.5,-12,1.45,-.3);drawPalm(-12,-20,1.5,.25);
+ drawPalm(14.5,-6,1.05,-.4);drawPalm(-4,-24,1.65,.2);drawPalm(6,-22,1.55,-.2);
+ for(const[bx,bz,bs]of[[-6,-6,1.1],[7,-5,.9],[-9.5,-3,.8],[11,-12,1.2],[-3,-14,1],[5.5,-15,.85]])
+  sphAt(bx,.45*bs,bz,bs,TEX.leaf,[.8,1,.75],.72);
+ // grama nas laterais do caminho
+ drawGeo(PRIM.plane,mul(trs(-13,.015,-8),mul(rotY(.2),scl(20,1,46))),TEX.leaf,[.52,.7,.48]);
+ drawGeo(PRIM.plane,mul(trs(15,.015,-10),mul(rotY(-.15),scl(22,1,48))),TEX.leaf,[.5,.68,.46]);
+ // pedras
+ sphAt(-5.2,.25,-4.5,.55,TEX.concrete,[.7,.68,.64],.6);sphAt(6.4,.2,-3.6,.42,TEX.concrete,[.66,.64,.6],.6)}
+function renderLobby(dt){hour=14.9;const cam=[Math.sin(lobbyYaw)*3.7+.7,1.82,16+Math.cos(lobbyYaw)*3.7];
+ const lookYaw=Math.atan2(-(.7-cam[0]),-(16-cam[2]));
+ VP=mul(persp(1.02,cv.width/cv.height,.1,700),viewMatrix(cam,lookYaw,-.13));
+ drawSky(cam);gl.uniform3fv(LOC.fogCol,[.84,.79,.7]);drawLobbyScene();
+ // sombra suave no chão de terra
+ drawGeo(PRIM.plane,mul(trs(.7,.03,16),scl(1.7,1,1.7)),TEX.white,[0,0,0],0,.22);
+ drawGeo(PRIM.plane,mul(trs(1.95,.03,15.75),scl(.65,1,.65)),TEX.white,[0,0,0],0,.2);
  // herói GLB CC0 grande no centro, respirando e girando devagar
  if(SOLDIER){const sc=2.02/SOLDIER.h,bob=Math.sin(G.t*1.6)*.025;
-  const model=mul(trs(0,.36-SOLDIER.minY*sc+bob,16),mul(rotY(Math.sin(G.t*.35)*.5),scl(sc,sc,sc)));
+  const model=mul(trs(.7,-SOLDIER.minY*sc+bob,16),mul(rotY(Math.sin(G.t*.35)*.5),scl(sc,sc,sc)));
   drawGeo(SOLDIER,model,TEX.soldierTex,SKINS.find(s=>s.id===P.skin).tint)}
- drawGun([.42,1.66,16.42],Math.sin(G.t*.35)*.5,0,P.weapon);
+ drawGun([1.12,1.3,16.42],Math.sin(G.t*.35)*.5,0,P.weapon);
+ drawPet(1.95,0,15.75);
  // equipe ao lado (jogadores reais da sala + vagas)
  const remotes=[...MP.remotos.values()];
  remotes.slice(0,3).forEach((r,i)=>{const x=(i-1)*2.6+(i===1?2.6:0);
-  drawHumanoid(x===0?2.6:x,.36,17.4,Math.PI+Math.sin(G.t+i)*.2,
+  drawHumanoid(x===0?3.3:x+.7,0,17.4,Math.PI+Math.sin(G.t+i)*.2,
    {t:G.t+i,speed:0,aim:0,char:r.char||'vega',weaponId:'rifle'})});
  drawParticles(dt)}
 function renderGame(dt){const adsZoom=PL.ads?WEAPONS[PL.weapon].zoom:1;
