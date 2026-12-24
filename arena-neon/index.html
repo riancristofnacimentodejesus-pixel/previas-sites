@@ -2729,7 +2729,7 @@ function drawDrone(b,e){
   const f=faceDir(e),yaw=Math.atan2(-f[0],-f[2]);
   const tilt=Math.sin(G.time*2.2+e.phase)*0.09;
   const basis=basisFromYawPitchRoll(yaw,tilt,Math.sin(G.time*1.7+e.phase)*0.07);
-  const grow=e.spawnT>0?Math.max(0.45,1-e.spawnT/0.55):1;
+  const grow=1; // sem pop de escala
   const body=e.flash>0.4?hex('#ffffff'):hex('#e8ecf4');
   const accent=hex('#ff8a3c'),darkM=hex('#39415c');
   b.sphere(e.x,e.y,e.z,0.5*grow,body,1,0.72,12,8);
@@ -2792,7 +2792,7 @@ function drawHumanoid(b,e){
   const leanF=correndo?Math.min(0.30,e.moveSpeed*0.045):0.03;         // inclina pra frente correndo
   const latVel=e.velX*Math.cos(yaw)+e.velZ*Math.sin(yaw);
   const leanS=Math.max(-0.22,Math.min(0.22,-latVel*0.035));          // inclina no strafe
-  const grow=0.95*(e.altura||1); // altura humana padrao ~1,8m, sem encolher no spawn
+  const grow=1.06*(e.altura||1); // altura humana padrao ~1,8m, sem encolher no spawn
   const pal=HUM_PALETTES[(e.palette||0)%HUM_PALETTES.length];
   const flash=e.flash>0.4;
   const roupa=flash?hex('#ffffff'):e.type==='ally'?hex('#1c5e6e'):hex(pal.roupa);
@@ -2905,7 +2905,7 @@ function drawHumanoid(b,e){
 function drawRobot(b,e){
   if(e.humanoid){drawHumanoid(b,e);return;}
   const f=faceDir(e),yaw=Math.atan2(-f[0],-f[2]);
-  const s=e.type==='boss'?2.6:(e.type==='brute'?0.84:0.74)*(e.altura||1); // NPC comum ~1,8m, variacao minima
+  const s=e.type==='boss'?2.6:(e.type==='brute'?0.90:0.80)*(e.altura||1); // NPC comum ~1,8m, variacao minima
   const armor=e.flash>0.4?hex('#ffffff'):e.elite?hex('#c9971c'):(e.type==='boss'?hex(e.armorCor||'#5e2a6e'):e.type==='brute'?hex('#8a4a5e'):e.type==='escudo'?hex('#2a7a8c'):e.type==='curador'?hex('#2e8c4a'):e.type==='teleporte'?hex('#7a2a8c'):e.type==='kamikaze'?hex('#c22a2a'):e.type==='sniper'?hex('#2a2a3c'):e.type==='invocador'?hex('#8c6a14'):e.type==='ally'?hex('#1c6e8c'):hex('#7c8cb4'));
   const darkM=hex('#2c3350'),accent=(e.type==='boss'||e.type==='brute'||e.type==='kamikaze')?hex('#ff3b6b'):e.type==='curador'?hex('#2ee66b'):e.type==='ally'?hex('#35e0ff'):hex('#ffd23e');
   const basis=basisFromYawPitchRoll(yaw,0,0);
@@ -3278,7 +3278,7 @@ function buildDynamic(){
   for(const a of allies){drawRobot(b,a);}
   // inimigos
   for(const e of enemies){
-    if(G.mode2==='br'&&Math.hypot(e.x-player.x,e.z-player.z)>160)continue;
+    if(G.mode2==='br'&&Math.hypot(e.x-player.x,e.z-player.z)>205)continue;
     if(e.type==='drone')drawDrone(b,e);else drawRobot(b,e);
     drawHealthBar(b,e,right,up,dir);
   }
@@ -3701,7 +3701,7 @@ function csRound(){
     a.humanoid=true;a.speed=5.1;a.hp=a.maxHp=135;a.wpList=[{x:(i-1)*26,z:15.5},{x:(i-1)*26,z:-10.5},{x:(i-1)*26,z:-24}];a.wp=a.wpList.shift();allies.push(a);}
   const tipos=['robot','escudo','sniper','teleporte'];
   tipos.forEach((t,i)=>{spawnEnemy(t,(i-1.5)*3.6,-29);const e=enemies[enemies.length-1];
-    e.humanoid=true;e.speed=4.9+Math.random()*0.6;e.spawnT=0.15;
+    e.humanoid=true;e.speed=4.9+Math.random()*0.6;e.spawnT=0;
     e.hp=e.maxHp=t==='escudo'?175:t==='sniper'?105:130;});
   G.mode='playing';showTouchUI(true);syncGrenadeBtn();
   showBanner('💣 ROUND '+cs.round+' · '+cs.meu+' x '+cs.deles+' · 4x4',cs.round<=4?'Cidade Tática: long A, meio ou long B — plante no A (amarelo) ou B (azul), 3s no círculo!':'Defenda os sites! Se plantarem, desarme ficando 4s na bomba.');
@@ -4109,7 +4109,7 @@ function brMaterializar(bot){
   e.humanoid=true;e.weaponKind=bot.weaponKind||e.weaponKind;
   e.skill=bot.skill||e.skill;e.palette=bot.palette||0;
   e.hp=e.maxHp=Math.max(60,bot.hp);e.speed=4.3+e.skill*1.1; // corre igual gente armada
-  e.shootT=0.65+Math.random()*0.8;e.spawnT=0.15;
+  e.shootT=0.65+Math.random()*0.8;e.spawnT=0;
   return e;
 }
 function brOnKill(e){
@@ -4205,14 +4205,15 @@ function brTick(dt){
     }
     /* materializa quem chegou perto; desmaterializa quem ficou longe */
     if(br.pousou){
-      for(const bot of br.bots){
-        if(bot.active||enemies.length>=9)continue; // teto de materializados (4GB)
-        if(Math.hypot(bot.x-player.x,bot.z-player.z)<85)brMaterializar(bot);
+      const perto=br.bots.filter(b=>!b.active).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z));
+      for(const bot of perto){
+        if(enemies.length>=12)break;
+        if(Math.hypot(bot.x-player.x,bot.z-player.z)<135)brMaterializar(bot); // nasce fundo na nevoa, sem pop
       }
     }
     for(let i=enemies.length-1;i>=0;i--){
       const e=enemies[i];
-      if(e.brBot&&Math.hypot(e.x-player.x,e.z-player.z)>155){
+      if(e.brBot&&Math.hypot(e.x-player.x,e.z-player.z)>195){ // some so invisivel na nevoa
         e.brBot.x=e.x;e.brBot.z=e.z;e.brBot.hp=e.hp;e.brBot.active=false;
         enemies.splice(i,1);
       }
