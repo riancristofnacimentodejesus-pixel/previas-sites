@@ -1729,7 +1729,7 @@ function startGame(waveArg){
   G.startWave=startWave;
   G.mode='playing';G.score=0;G.kills=0;G.wave=startWave-1;G.combo=0;G.comboT=0;G.mult=1;
   G.health=maxHealth();G.shield=maxShield();G.lastHurt=-99;G.reloading=0;G.fireCd=0;G.hitstop=0;G.shake=0;G.trauma=0;G.bloom=0;G.fovKick=0;G.hurtFlash=0;G.time=0;G.spawnQueue=[];G.waveT=0;player.recoilDebt=0;clearInputs();
-  G.endRunDone=false;G.weapon=0;G.weaponAmmo=WEAPONS.map(w=>w.mag);G.owned=[0,1,2];G.grenades=0;G.armor=0;G.scope=false;G.mode2='fases';G.ammo=G.weaponAmmo[0];G.boss=null;G.newRecord=false;G.coinsRun=0;
+  G.endRunDone=false;G.weapon=0;G.weaponAmmo=WEAPONS.map(w=>w.mag);G.owned=[0,1,2];G.grenades=0;G.armor=0;G.scope=false;G.mode2='fases';G.ultimoModo='fases';G.ammo=G.weaponAmmo[0];G.boss=null;G.newRecord=false;G.coinsRun=0;
   META.stats.matches++;saveMeta();
   player.x=0;player.z=13;player.yaw=0;player.pitch=0;player.vx=player.vz=0;player.alt=0;$('minimap').classList.add('hidden');
   enemies=[];orbs=[];particles=[];scraps=[];beams=[];floaters=[];pickups=[];allies=[];G.obj=null;G.br=null;G.cs=null;objHud('');
@@ -1845,12 +1845,15 @@ function victoryGame(){
   $('scrWin').classList.remove('hidden');showTouchUI(false);
   if(document.pointerLockElement)document.exitPointerLock();
 }
+
+function jogarDeNovo(){const m=G.ultimoModo||G.mode2||'fases';
+  if(m==='cs')startCS();else if(m==='br')startBR();else startGame(G.startWave||META.progress.selected);}
 $('btnStart').addEventListener('click',()=>startGame(META.progress.selected));
 $('btnResume').addEventListener('click',resumeGame);
-$('btnRestart1').addEventListener('click',()=>startGame(G.startWave||META.progress.selected));
-$('btnRestart2').addEventListener('click',()=>startGame(G.startWave||META.progress.selected));
+$('btnRestart1').addEventListener('click',jogarDeNovo);
+$('btnRestart2').addEventListener('click',jogarDeNovo);
 $('btnPause').addEventListener('click',()=>{if(G.mode==='playing')pauseGame();});
-$('btnRestart3').addEventListener('click',()=>startGame(1));
+$('btnRestart3').addEventListener('click',jogarDeNovo);
 ['btnMenu1','btnMenu2','btnMenu3'].forEach(id=>$(id).addEventListener('click',goMenu));
 $('btnHow').addEventListener('click',()=>{initAudio();$('scrStart').classList.add('hidden');$('scrHow').classList.remove('hidden');});
 $('btnHowBack').addEventListener('click',()=>startGame(META.progress.selected));
@@ -3666,7 +3669,7 @@ function drawObjective3D(b){
 }
 /* ---------- CS 4x4 estilo Contra Squad (bots) ---------- */
 function startCS(){
-  startGame(3);G.mode2='cs';G.obj=null;pickups=[];enemies=[];G.spawnQueue=[];G.toSpawn=0;
+  startGame(3);G.mode2='cs';G.ultimoModo='cs';G.obj=null;pickups=[];enemies=[];G.spawnQueue=[];G.toSpawn=0;
   G.cs={round:0,meu:0,deles:0,ouro:800,sites:[{x:-26,z:-26,cor:'#ffd23e',nome:'A'},{x:26,z:-26,cor:'#35e0ff',nome:'B'}],bomb:null,plant:0,defuse:0,tempo:0,fase:'compra',mapa:'Cidade Tática Neon'};
   setArenaSize(34,'cs');G.phaseCovers=[]; // mapa CS próprio: nada da arena das fases
   csBuy();
@@ -4054,7 +4057,7 @@ function brAreaPerto(x,z){
   return{area:best,dist:bd};
 }
 function startBR(){
-  startGame(3);G.mode2='br';G.obj=null;allies=[];pickups=[];
+  startGame(3);G.mode2='br';G.ultimoModo='br';G.obj=null;allies=[];pickups=[];
   setArenaSize(170,'br');
   G.phaseCovers=[];
   G.owned=[0];G.weapon=0;G.ammo=WEAPONS[0].mag;hudCache.weapon=null;
