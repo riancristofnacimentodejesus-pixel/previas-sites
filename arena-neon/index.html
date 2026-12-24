@@ -523,6 +523,19 @@
   #phaseInfo{font-size:13.5px!important;max-width:760px!important}
   @media (orientation:landscape){#scrStart .lobbyGrid{grid-template-columns:repeat(4,minmax(0,1fr))}#phaseGrid{grid-template-columns:repeat(11,minmax(0,1fr))}.phaseBtn b{font-size:19px}}
   @media (orientation:landscape) and (max-height:430px){#phaseGrid{gap:6px}.phaseBtn{padding:6px 2px 5px;border-radius:11px}.phaseBtn b{font-size:16px}.phaseBtn span{font-size:8px}#phaseInfo{font-size:12px!important}}
+
+  /* multiplayer: sala, chip e nome do jogador real */
+  #mpChip{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9;background:rgba(10,40,26,.82);border:1.5px solid #2ee66b;color:#d8ffe6;font-weight:900;font-size:12.5px;padding:5px 14px;border-radius:999px;pointer-events:none;white-space:nowrap}
+  .mpName{position:fixed;transform:translate(-50%,-100%);z-index:8;background:rgba(10,40,26,.85);border:1.5px solid #2ee66b;color:#fff;font-weight:900;font-size:12px;padding:3px 10px;border-radius:999px;pointer-events:none;white-space:nowrap;text-shadow:0 1px 3px #000}
+  #scrMP{gap:8px;justify-content:flex-start;padding-top:calc(12px + env(safe-area-inset-top))}
+  #scrMP h2{font-size:30px;margin:0}
+  @media (orientation:landscape) and (max-height:430px){.mpCodigo{font-size:32px}#mpInput{font-size:20px;padding:7px}}
+  .mpBox{width:100%;max-width:560px;background:linear-gradient(160deg,rgba(16,44,34,.94),rgba(10,16,40,.96));border:1.5px solid #2ee66b;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .mpCodigo{font-size:44px;font-weight:900;letter-spacing:8px;color:#2ee66b;text-shadow:0 0 22px rgba(46,230,107,.8);line-height:1.1}
+  .mpRow{display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.12);font-size:15px;color:#fff}
+  .mpRow span{color:#9fe8bb;font-size:13px;font-weight:800}
+  #mpInput{width:min(300px,80vw);text-align:center;font-size:26px;font-weight:900;letter-spacing:6px;text-transform:uppercase;padding:10px;border-radius:14px;border:2px solid #35e0ff;background:rgba(8,12,34,.9);color:#fff;font-family:inherit}
+  .mpBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 </style>
 </head>
 <body>
@@ -559,6 +572,7 @@
 <div id="btnAds" class="hidden">◎<small>MIRA</small></div>
 <div id="btnJump" class="hidden">⬆<small>PULAR</small></div>
 <div id="btnGrenade" class="hidden">💣<small id="grenN" style="font-size:12px">0</small></div>
+<div id="mpChip" class="hidden"></div>
 <div id="csActions" class="hidden"><div id="csInfo">ROUND 1</div><div id="csBtns"><button class="csActBtn" id="btnCsLoja">🛒 LOJA</button><button class="csActBtn" id="btnCsRound">▶ JOGAR ROUND</button></div></div>
 
 <div class="screen" id="scrStart">
@@ -584,8 +598,34 @@
     <button class="lobbyBtn" id="btnMissions"><b>🎯</b>Missões<span class="dot hidden" id="missionDot">!</span></button>
     <button class="lobbyBtn" id="btnConfig"><b>⚙️</b>Config</button>
     <button class="lobbyBtn" id="btnProfile"><b>👤</b>Perfil</button>
+    <button class="lobbyBtn" id="btnMP" style="--acc:#2ee66b"><b>🌐</b>Multiplayer</button>
   </div>
   <button class="ghostBtn" id="btnHow">❓ Como jogar</button>
+</div>
+
+<div class="screen hidden" id="scrMP">
+  <h2>🌐 MULTIPLAYER</h2>
+  <p style="max-width:620px">Joga com amigos de verdade em <b>todos os modos</b>: Fases, CS 4x4 e BR. Cria a sala, manda o código ou o link, e quando o dono apertar iniciar, todo mundo cai junto no mesmo modo. Os bots continuam na partida.</p>
+  <p id="mpModoAtual" style="font-weight:900;color:#2ee66b"></p>
+  <div class="mpBtns">
+    <button class="bigBtn" id="btnMpCriar">➕ CRIAR SALA</button>
+  </div>
+  <div class="mpBtns">
+    <input id="mpInput" maxlength="8" placeholder="CÓDIGO" autocomplete="off">
+    <button class="bigBtn" id="btnMpEntrar">▶ ENTRAR</button>
+  </div>
+  <div class="mpBox hidden" id="mpSalaBox">
+    <div style="font-size:13px;font-weight:900;color:#9fe8bb">CÓDIGO DA SALA</div>
+    <div class="mpCodigo" id="mpCodigo">-----</div>
+    <p id="mpStatus" style="font-size:14px;margin:6px 0"></p>
+    <div id="mpLista"></div>
+    <div class="mpBtns" style="margin-top:12px">
+      <button class="bigBtn" id="btnMpIniciar">▶ INICIAR PARTIDA</button>
+      <button class="ghostBtn" id="btnMpCopiar">🔗 Mandar link da sala</button>
+      <button class="ghostBtn" id="btnMpSair">Sair da sala</button>
+    </div>
+  </div>
+  <button class="ghostBtn" id="btnMpVoltar">← Voltar ao lobby</button>
 </div>
 
 <div class="screen hidden" id="scrHow">
@@ -2475,6 +2515,21 @@ function update(dt){
     }
     const dx=tgtX-e.x,dz=tgtZ-e.z,dist=Math.hypot(dx,dz)||0.001;
     const ux=dx/dist,uz=dz/dist;
+    /* BR: fora da zona (ou zona fechando em cima), o bot CORRE pra dentro —
+       nao fica parado atirando enquanto a zona mata ele */
+    let fugindoZona=false;
+    if(e.humanoid&&G.mode2==='br'&&G.br){
+      const brZ=G.br,dzE=Math.hypot(e.x-brZ.zx,e.z-brZ.zz);
+      const alvoR=brZ.encolhendo?brZ.alvoR:brZ.zr;
+      const cxZ=brZ.encolhendo?brZ.alvoX:brZ.zx,czZ=brZ.encolhendo?brZ.alvoZ:brZ.zz;
+      if(dzE>brZ.zr||(brZ.encolhendo&&Math.hypot(e.x-cxZ,e.z-czZ)>alvoR*0.92)){
+        fugindoZona=true;
+        const fdx=cxZ-e.x,fdz=czZ-e.z,fd=Math.hypot(fdx,fdz)||1;
+        e._zonaUx=fdx/fd;e._zonaUz=fdz/fd;
+        e.faceX=fdx;e.faceZ=fdz;e.faceT=G.time+0.3;
+        e.crouchWant=0;
+      }
+    }
     /* CS: sem visão, corre pela lane (long A / meio / long B) e pelos conectores */
     let mux=ux,muz=uz;
     if(e.humanoid&&G.mode2==='cs'&&!e.hasLOS){
@@ -2566,9 +2621,9 @@ function update(dt){
         e.x+=(-ux*0.85-uz*e.strafe*0.55)*e.speed*dt;
         e.z+=(-uz*0.85+ux*e.strafe*0.55)*e.speed*dt;
         e.walk+=dt*e.speed*2.6;collideCircle(e,e.r*0.8);
-      }else if(dist>stopAt||!e.hasLOS&&dist>1.9){
-        const av=avoid(mux,muz);
-        const runMul=e.humanoid?(!e.hasLOS?1.28:1.08):1; // corre pra cima sem visão
+      }else if(fugindoZona||dist>stopAt||!e.hasLOS&&dist>1.9){
+        const av=fugindoZona?avoid(e._zonaUx,e._zonaUz):avoid(mux,muz);
+        const runMul=e.humanoid?(fugindoZona?1.45:!e.hasLOS?1.28:1.08):1; // corre pra cima sem visão; da zona, corre mais
         if(e.humanoid&&!e.hasLOS)e.crouchWant=0;
         e.x+=av[0]*e.speed*runMul*dt;e.z+=av[1]*e.speed*runMul*dt;
         e.walk+=dt*e.speed*3.4;
@@ -4350,6 +4405,24 @@ function brTick(dt){
   const fora=Math.hypot(player.x-br.zx,player.z-br.zz)>br.zr;
   if(fora&&player.alt<=0){br.zonaT=(br.zonaT||0)+dt;
     if(br.zonaT>1){br.zonaT=0;damagePlayer(et[3]);addFloater(player.x,2.2,player.z,'🟣 FORA DA ZONA!',true);}}
+  /* BOT NA ZONA MORRE: vale tambem pro bot materializado na sua frente,
+     nao so pros distantes. Dano por segundo da etapa, com aviso roxo. */
+  for(let i=enemies.length-1;i>=0;i--){
+    const e=enemies[i];
+    if(!e.brBot)continue;
+    const dzb=Math.hypot(e.x-br.zx,e.z-br.zz);
+    if(dzb>br.zr){
+      e.hp-=et[3]*2.6*dt;e.flash=Math.max(e.flash,0.55);
+      e.zonaT=(e.zonaT||0)+dt;
+      if(e.zonaT>0.9){e.zonaT=0;
+        if(Math.hypot(e.x-player.x,e.z-player.z)<70)
+          addFloater(e.x,2.5,e.z,'🟣 ZONA! -'+Math.round(et[3]*2.6),true);}
+      if(e.hp<=0){
+        addFloater(player.x,2.7,player.z,'🟣 Um bot morreu na zona · restam '+(br.alive-1),false);
+        brBotMatouBot(e);continue;
+      }
+    }
+  }
   /* bots distantes: andam pelo mapa, fogem da zona, brigam entre si */
   br.botT-=dt;
   if(br.botT<=0){
@@ -4365,7 +4438,7 @@ function brTick(dt){
       }
       const dx=bot.wx-bot.x,dzz=bot.wz-bot.z,d=Math.hypot(dx,dzz);
       if(d>2){bot.x+=dx/d*3.4*0.45;bot.z+=dzz/d*3.4*0.45;}
-      if(dz>br.zr){bot.hp-=et[3]*0.45;
+      if(dz>br.zr){bot.hp-=et[3]*2.6*0.45;
         if(bot.hp<=0){br.bots.splice(br.bots.indexOf(bot),1);br.alive=Math.max(1,br.alive-1);
           addFloater(player.x,2.7,player.z,'🟣 Um bot morreu na zona · restam '+br.alive,false);continue;}}
       /* briga longe: dois bots perto um do outro se matam de verdade */
@@ -4584,6 +4657,446 @@ function aoGirar(){
 if(mqRetrato.addEventListener)mqRetrato.addEventListener('change',aoGirar);
 window.addEventListener('orientationchange',aoGirar);
 wireMetaUI();updateRecordChip();renderLobby();applyConfig();
+
+/* ============================================================
+   MULTIPLAYER REAL (sala por código) — todos os modos
+   Transporte: broker público gratuito MQTT sobre WSS (sem
+   servidor pago, sem conta) + BroadcastChannel entre abas do
+   mesmo aparelho. Jogadores reais sincronizam posição, mira,
+   arma, vida, tiros e dano em FASES, CS e BR. Os bots de cada
+   modo continuam existindo em cada aparelho.
+   ============================================================ */
+const MP={
+  ativo:false,sala:null,host:false,id:'p'+Math.random().toString(36).slice(2,9),
+  nome:'',remotos:new Map(),seq:0,vistos:new Set(),ws:null,bc:null,
+  brokerIdx:0,conectado:false,ultimoEnvio:0,morto:false,respawnT:0,
+  modoSala:'fases',faseSala:1,linkBase:'https://is.gd/arenaneonjogo'
+};
+const MP_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const MP_ARMAS=['rifle','escopeta','rifle','smg','rifle','sniper','rifle'];
+function mpNome(){return (META.profile.name||'Jogador Neon').slice(0,18);}
+function mpPaleta(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%997;return h%6;}
+function mpStatus(txt){const el=$('mpStatus');if(el)el.innerHTML=txt;}
+function mpChip(){
+  const el=$('mpChip');if(!el)return;
+  if(!MP.ativo){el.classList.add('hidden');return;}
+  el.classList.remove('hidden');
+  el.textContent='🌐 SALA '+MP.sala+' · '+(MP.remotos.size+1)+' jogador'+(MP.remotos.size?'es':'');
+}
+function mpLista(){
+  const el=$('mpLista');if(!el)return;
+  const linhas=['<div class="mpRow"><b>👑 '+mpNome()+'</b><span>você'+(MP.host?' · dono da sala':'')+'</span></div>'];
+  for(const r of MP.remotos.values())
+    linhas.push('<div class="mpRow"><b>🎮 '+r.nome+'</b><span>'+(r.jogando?('jogando · '+r.modo2.toUpperCase()):'no lobby')+'</span></div>');
+  el.innerHTML=linhas.join('');
+  const ini=$('btnMpIniciar');
+  if(ini)ini.style.display=MP.host?'':'none';
+  mpChip();
+}
+/* ---- MQTT mínimo (3.1.1, QoS 0) ---- */
+function mpEncStr(s){const b=new TextEncoder().encode(s);const o=new Uint8Array(2+b.length);o[0]=b.length>>8;o[1]=b.length&255;o.set(b,2);return o;}
+function mpCat(...as){let n=0;as.forEach(a=>n+=a.length);const o=new Uint8Array(n);let i=0;as.forEach(a=>{o.set(a,i);i+=a.length;});return o;}
+function mpPkt(t,body){let n=body.length;const len=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;len.push(d);}while(n>0);return mpCat(new Uint8Array([t,...len]),body);}
+function mpTopico(){return 'arena-neon/v1/'+MP.sala;}
+function mpConectarBroker(){
+  if(!MP.ativo)return;
+  const url=MP_BROKERS[MP.brokerIdx%MP_BROKERS.length];
+  let ws;
+  try{ws=new WebSocket(url,'mqtt');}catch(e){MP.brokerIdx++;setTimeout(mpConectarBroker,1500);return;}
+  MP.ws=ws;ws.binaryType='arraybuffer';
+  const falhou=setTimeout(()=>{try{ws.close();}catch(e){}},9000);
+  ws.onopen=()=>{
+    const vh=mpCat(mpEncStr('MQTT'),new Uint8Array([4,2,0,40]));
+    ws.send(mpPkt(0x10,mpCat(vh,mpEncStr('arena-'+MP.id))));
+  };
+  ws.onmessage=ev=>{
+    const b=new Uint8Array(ev.data);
+    if(b[0]===0x20){ // CONNACK: assina a sala
+      ws.send(mpPkt(0x82,mpCat(new Uint8Array([0,1]),mpEncStr(mpTopico()),new Uint8Array([0]))));
+    }else if(b[0]===0x90){ // SUBACK: conectado de verdade
+      clearTimeout(falhou);MP.conectado=true;
+      mpStatus('🟢 Conectado na sala <b>'+MP.sala+'</b>. Manda o código ou o link pros amigos!');
+      mpEnviar({t:'hello'});mpEnviarEstado(true);
+    }else if((b[0]&0xf0)===0x30){ // PUBLISH recebido
+      let i=1,mul=1,len=0;
+      while(true){const d=b[i++];len+=(d&127)*mul;mul*=128;if(!(d&128))break;}
+      const tl=(b[i]<<8)|b[i+1];i+=2+tl;
+      try{mpReceber(JSON.parse(new TextDecoder().decode(b.subarray(i))));}catch(e){}
+    }else if(b[0]===0xd0){/* PINGRESP */}
+  };
+  ws.onerror=()=>{clearTimeout(falhou);};
+  ws.onclose=()=>{
+    clearTimeout(falhou);
+    if(!MP.ativo)return;
+    MP.conectado=false;MP.brokerIdx++;
+    mpStatus('🟡 Reconectando na sala <b>'+MP.sala+'</b>… (entre abas do mesmo aparelho já funciona)');
+    setTimeout(mpConectarBroker,1800);
+  };
+  clearInterval(MP._ping);
+  MP._ping=setInterval(()=>{if(MP.ws&&MP.ws.readyState===1)try{MP.ws.send(new Uint8Array([0xc0,0]));}catch(e){}},25000);
+}
+function mpEnviar(msg){
+  if(!MP.ativo)return;
+  msg.id=MP.id;msg.nome=mpNome();msg.seq=++MP.seq;
+  const txt=JSON.stringify(msg);
+  if(MP.ws&&MP.ws.readyState===1&&MP.conectado){
+    try{MP.ws.send(mpPkt(0x30,mpCat(mpEncStr(mpTopico()),new TextEncoder().encode(txt))));}catch(e){}
+  }
+  if(MP.bc){try{MP.bc.postMessage({sala:MP.sala,txt});}catch(e){}}
+}
+function mpEnviarEstado(forcar){
+  if(!MP.ativo)return;
+  const agora=performance.now();
+  if(!forcar&&agora-MP.ultimoEnvio<80)return; // ~12x por segundo
+  MP.ultimoEnvio=agora;
+  mpEnviar({t:'state',x:+player.x.toFixed(2),z:+player.z.toFixed(2),
+    yaw:+player.yaw.toFixed(3),pitch:+player.pitch.toFixed(3),
+    alt:+((player.alt||0)+(player.jumpY||0)).toFixed(2),
+    arma:G.weapon,hp:Math.round(G.health),shield:Math.round(G.shield),
+    modo2:G.mode2,jogando:G.mode==='playing',morto:MP.morto,
+    host:MP.host,modoSala:MP.modoSala,faseSala:MP.faseSala});
+}
+function mpNovoRemoto(m){
+  return{id:m.id,nome:m.nome||'Jogador',type:'robot',humanoid:true,
+    x:0,z:0,tx:0,tz:0,yaw:0,alt:0,hp:100,maxHp:100,shield:50,
+    weaponKind:'rifle',palette:mpPaleta(m.id),altura:1,phase:Math.random()*6,
+    walk:0,runPhase:0,flash:0,crouch:0,crouchWant:0,muzzleT:0,spawnT:0,
+    faceX:0,faceZ:-1,faceT:0,lastX:0,lastZ:0,velX:0,velZ:0,moveSpeed:0,
+    modo2:'fases',jogando:false,morto:false,ultimoVisto:performance.now(),
+    el:null};
+}
+function mpReceber(m){
+  if(!MP.ativo||!m||m.id===MP.id)return;
+  const chave=m.id+':'+m.seq;
+  if(MP.vistos.has(chave))return;
+  MP.vistos.add(chave);
+  if(MP.vistos.size>600)MP.vistos=new Set([...MP.vistos].slice(-300));
+  let r=MP.remotos.get(m.id);
+  const novo=!r;
+  if(novo){r=mpNovoRemoto(m);MP.remotos.set(m.id,r);}
+  r.nome=m.nome||r.nome;r.ultimoVisto=performance.now();
+  if(m.t==='hello'){
+    if(novo)toast('🎮 '+r.nome+' entrou na sala '+MP.sala+'!');
+    mpEnviar({t:'hello'});mpEnviarEstado(true);mpLista();return;
+  }
+  if(m.t==='bye'){
+    toast('👋 '+r.nome+' saiu da sala');
+    if(r.el)r.el.remove();
+    MP.remotos.delete(m.id);mpLista();return;
+  }
+  if(m.t==='state'){
+    const primeiraPos=r.jogando===false&&m.jogando;
+    r.tx=m.x;r.tz=m.z;r.yaw=m.yaw;r.alt=m.alt||0;
+    if(primeiraPos||Math.hypot(r.x-m.x,r.z-m.z)>60){r.x=m.x;r.z=m.z;}
+    r.hp=Math.max(0,m.hp);r.maxHp=Math.max(100,m.hp);r.shield=m.shield;
+    r.weaponKind=MP_ARMAS[m.arma]||'rifle';
+    r.modo2=m.modo2;r.jogando=m.jogando;r.morto=m.morto;
+    r.faceX=Math.sin(m.yaw);r.faceZ=-Math.cos(m.yaw);r.faceT=G.time+0.3;
+    if(m.host&&!MP.host){MP.modoSala=m.modoSala||MP.modoSala;MP.faseSala=m.faseSala||1;
+      /* entrou com partida rolando: cai junto no mesmo modo */
+      if(m.jogando&&G.mode!=='playing'&&!MP._entrouPartida){
+        MP._entrouPartida=true;
+        setTimeout(()=>{if(MP.ativo&&G.mode!=='playing')mpIniciarModo(MP.modoSala,MP.faseSala,false);},600);
+      }}
+    mpLista();return;
+  }
+  if(m.t==='start'){
+    MP.modoSala=m.modo;MP.faseSala=m.fase||1;MP._entrouPartida=true;
+    toast('🌐 '+r.nome+' começou: '+m.modo.toUpperCase()+'!');
+    mpIniciarModo(m.modo,m.fase||1,false);return;
+  }
+  if(m.t==='shot'){
+    if(G.mode==='playing'&&m.modo2===G.mode2){
+      beams.push({a:m.a,b:m.b,life:0.09,maxLife:0.09,col:[1,0.55,0.3],w:0.03});
+      r.muzzleT=0.09;r.flash=0.4;
+      const d=Math.hypot(r.x-player.x,r.z-player.z);
+      if(d<70)sfx.enemyShoot(Math.max(0.02,0.16*(1-d/75)));
+    }
+    return;
+  }
+  if(m.t==='hit'&&m.alvo===MP.id){
+    if(G.mode==='playing'&&m.modo2===G.mode2&&!MP.morto){
+      mpDanoDeJogador(m.dmg,m.deX,m.deZ,r.nome,m.de);
+    }
+    return;
+  }
+  if(m.t==='morreu'){
+    if(m.assassino===MP.id){
+      G.kills++;G.score+=500;
+      showBanner('☠ VOCÊ DERRUBOU '+m.nome+'!','+500 pontos · multiplayer');
+      sfx.combo();updateHUD();
+    }else if(m.id!==MP.id){
+      addFloater(player.x,2.7,player.z,'☠ '+m.nome+' caiu',false);
+    }
+    r.morto=true;return;
+  }
+}
+function mpDanoDeJogador(dmg,deX,deZ,nomeAtirante,idAtirante){
+  const total=G.health+G.shield;
+  if(dmg>=total&&G.mode2==='fases'){
+    /* nas fases, jogador real derruba e renasce — não acaba a partida */
+    G.health=1;G.shield=0;MP.morto=true;MP.respawnT=3;
+    mpEnviar({t:'morreu',assassino:idAtirante});
+    showBanner('☠ '+nomeAtirante+' TE DERRUBOU!','Renascendo em 3s…');
+    sfx.over();buzz(70);updateHUD();mpEnviarEstado(true);
+    return;
+  }
+  const antes=G.health;
+  damagePlayer(dmg,deX,deZ);
+  if(G.health<=0||(G.mode2==='br'&&antes>0&&G.mode==='over')){
+    MP.morto=true;
+    mpEnviar({t:'morreu',assassino:idAtirante});
+    if(G.mode2==='br')showBanner('☠ '+nomeAtirante+' TE ELIMINOU NO BR!','');
+  }
+  mpEnviarEstado(true);
+}
+function mpIniciarModo(modo,fase,anunciar){
+  MP.modoSala=modo;MP.faseSala=fase||META.progress.selected||1;MP.morto=false;
+  $('scrMP').classList.add('hidden');
+  if(anunciar)mpEnviar({t:'start',modo,fase:MP.faseSala});
+  if(modo==='cs')startCS();
+  else if(modo==='br')startBR();
+  else startGame(MP.faseSala);
+  /* nasce um pouco afastado dos amigos pra não colar */
+  const idx=[...MP.remotos.keys()].filter(k=>k<MP.id).length;
+  if(modo!=='br'){player.x+=(idx%4)*2.2-2.2;player.z+=(idx%2)*1.6;}
+  mpEnviarEstado(true);mpChip();
+}
+function mpEntrarSala(codigo,host){
+  MP.sala=(codigo||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+  if(MP.sala.length<3){toast('⚠ Código da sala precisa de pelo menos 3 letras/números');return false;}
+  MP.ativo=true;MP.host=!!host;MP.morto=false;MP._entrouPartida=false;
+  MP.remotos.clear();MP.vistos.clear();
+  if(MP.bc)try{MP.bc.close();}catch(e){}
+  try{
+    MP.bc=new BroadcastChannel('arena-neon-sala');
+    MP.bc.onmessage=ev=>{if(ev.data&&ev.data.sala===MP.sala){
+      try{mpReceber(JSON.parse(ev.data.txt));}catch(e){}}};
+  }catch(e){MP.bc=null;}
+  mpStatus('🟡 Entrando na sala <b>'+MP.sala+'</b>…');
+  $('mpCodigo').textContent=MP.sala;
+  $('mpSalaBox').classList.remove('hidden');
+  mpConectarBroker();mpLista();
+  setTimeout(()=>{mpEnviar({t:'hello'});mpEnviarEstado(true);},700);
+  return true;
+}
+function mpSairSala(){
+  if(!MP.ativo)return;
+  mpEnviar({t:'bye'});
+  MP.ativo=false;MP.conectado=false;
+  clearInterval(MP._ping);
+  if(MP.ws)try{MP.ws.close();}catch(e){}
+  if(MP.bc)try{MP.bc.close();}catch(e){}
+  for(const r of MP.remotos.values())if(r.el)r.el.remove();
+  MP.remotos.clear();
+  $('mpSalaBox').classList.add('hidden');
+  mpStatus('Você saiu da sala.');
+  mpChip();mpLista();
+}
+function mpLinkSala(){
+  return MP.linkBase+'?sala='+MP.sala+'&modo='+MP.modoSala;
+}
+/* ---- desenho dos jogadores reais + nomes ---- */
+function mpDesenhar(b,right,up,dir){
+  if(!MP.ativo)return;
+  for(const r of MP.remotos.values()){
+    if(!r.jogando||r.morto||r.modo2!==G.mode2)continue;
+    if(G.mode2==='br'&&Math.hypot(r.x-player.x,r.z-player.z)>205)continue;
+    /* anel verde embaixo: jogador de verdade, não bot */
+    b.sphere(r.x,0.05,r.z,0.85,hex('#2ee66b'),0.8,0.05,14,4);
+    if(r.alt>0.4){ /* paraquedas do amigo no BR */
+      b.sphere(r.x,r.alt+4.4,r.z,2.2,hex('#ff7a3c'),1.1,0.32,12,5);
+    }
+    const yBase=r.alt||0;
+    if(yBase>0.4){
+      /* desenha suspenso: desloca temporariamente via hipY do humanoid nao existe;
+         usa esfera de marca + corpo no chao so quando pousa */
+      b.sphere(r.x,yBase+1.4,r.z,0.5,hex('#2ee66b'),1.6,1,10,8);
+      continue;
+    }
+    drawRobot(b,r);
+    drawHealthBar(b,r,right,up,dir);
+  }
+}
+/* injeta o desenho no buildDynamic sem reescrever a função */
+const _buildDynamicOrig=buildDynamic;
+buildDynamic=function(){
+  _buildDynamicOrig();
+  if(MP.ativo&&G.mode==='playing'){
+    const {dir,right,up}=camBasis();
+    mpDesenhar(dynB,right,up,dir);
+  }
+};
+/* ---- loop de sincronização ---- */
+setInterval(()=>{
+  if(!MP.ativo)return;
+  mpEnviarEstado(false);
+  /* interpola remoto + limpa quem sumiu */
+  const agora=performance.now();
+  for(const [id,r] of MP.remotos){
+    if(agora-r.ultimoVisto>12000){
+      if(r.el)r.el.remove();
+      MP.remotos.delete(id);mpLista();continue;
+    }
+    r.x+=(r.tx-r.x)*0.35;r.z+=(r.tz-r.z)*0.35;
+    r.faceX=Math.sin(r.yaw);r.faceZ=-Math.cos(r.yaw);r.faceT=G.time+0.3;
+    r.flash=Math.max(0,(r.flash||0)-0.08);
+  }
+  /* renascimento nas fases */
+  if(MP.morto&&G.mode2==='fases'&&G.mode==='playing'){
+    MP.respawnT-=0.1;
+    if(MP.respawnT<=0){
+      MP.morto=false;G.health=maxHealth();G.shield=maxShield();
+      player.x=(Math.random()*2-1)*8;player.z=13;player.yaw=0;
+      showBanner('✨ RENASCEU!','De volta pra luta');
+      updateHUD();mpEnviarEstado(true);
+    }
+  }
+  mpNomes();
+},100);
+function mpNomes(){
+  const o=eyePos(),{dir,right,up}=camBasis();
+  const tanF=Math.tan(1.22/2),asp=VW/VH;
+  for(const r of MP.remotos.values()){
+    if(!r.el){
+      r.el=document.createElement('div');r.el.className='mpName';
+      document.body.appendChild(r.el);
+    }
+    const mostrar=MP.ativo&&G.mode==='playing'&&r.jogando&&!r.morto&&r.modo2===G.mode2;
+    if(!mostrar){r.el.style.display='none';continue;}
+    const rel=[r.x-o[0],(r.alt||0)+2.25-o[1],r.z-o[2]];
+    const cz=rel[0]*dir[0]+rel[1]*dir[1]+rel[2]*dir[2];
+    if(cz<1||cz>120){r.el.style.display='none';continue;}
+    const cx=rel[0]*right[0]+rel[1]*right[1]+rel[2]*right[2];
+    const cy=rel[0]*up[0]+rel[1]*up[1]+rel[2]*up[2];
+    r.el.style.display='block';
+    r.el.style.left=(VW/2+(cx/(cz*tanF*asp))*VW/2)+'px';
+    r.el.style.top=(VH/2-(cy/(cz*tanF))*VH/2)+'px';
+    const txt='🎮 '+r.nome+' · ❤'+Math.ceil(r.hp);
+    if(r.el.textContent!==txt)r.el.textContent=txt;
+  }
+}
+/* ---- tiro em jogador real ---- */
+const _shootRayOrig=shootRay;
+shootRay=function(w,mz){
+  _shootRayOrig(w,mz);
+  if(!MP.ativo||G.mode!=='playing'||MP.morto)return;
+  const {dir}=camBasis(),o=eyePos();
+  const blockT=rayBlockers(o,dir);
+  let melhor=null;
+  for(const r of MP.remotos.values()){
+    if(!r.jogando||r.morto||r.modo2!==G.mode2)continue;
+    const partes=[{c:[r.x,(r.alt||0)+1.78,r.z],r:0.36,crit:true},
+                  {c:[r.x,(r.alt||0)+1.05,r.z],r:0.60,crit:false},
+                  {c:[r.x,(r.alt||0)+0.42,r.z],r:0.47,crit:false}];
+    for(const p of partes){
+      const t=raySphere(o,dir,p.c,p.r);
+      if(t>0&&t<blockT&&(!melhor||t<melhor.t))melhor={r,t,crit:p.crit};
+    }
+  }
+  if(melhor){
+    const dmg=Math.round((melhor.crit?w.critDmg:w.dmg)*dmgMul()*(G.scope?1.15:1));
+    mpEnviar({t:'hit',alvo:melhor.r.id,dmg,de:MP.id,deX:player.x,deZ:player.z,modo2:G.mode2});
+    melhor.r.flash=1;
+    const at=[o[0]+dir[0]*melhor.t,o[1]+dir[1]*melhor.t,o[2]+dir[2]*melhor.t];
+    burstDir(at[0],at[1],at[2],dir,melhor.crit?15:8,melhor.crit?[1,0.8,0.3]:[0.35,1,0.55],3.8,0.42,0.14);
+    addFloater(at[0],at[1]+0.7,at[2],(melhor.crit?'💥 CAPA! ':'')+dmg+' em '+melhor.r.nome,melhor.crit);
+    showHitmarker(melhor.crit);
+    if(melhor.crit)sfx.crit();else sfx.hit();
+  }
+};
+const _fireOrig=fire;
+fire=function(){
+  const tinhaBala=G.ammo>0&&player.alt<=0;
+  _fireOrig();
+  if(!MP.ativo||!tinhaBala||G.mode!=='playing')return;
+  const {dir}=camBasis(),o=eyePos(),mz=muzzleWorld();
+  const t=rayBlockers(o,dir);
+  mpEnviar({t:'shot',modo2:G.mode2,
+    a:[+mz[0].toFixed(2),+mz[1].toFixed(2),+mz[2].toFixed(2)],
+    b:[+(o[0]+dir[0]*t).toFixed(2),+(o[1]+dir[1]*t).toFixed(2),+(o[2]+dir[2]*t).toFixed(2)]});
+};
+const _meleeOrig=meleeKnife;
+meleeKnife=function(){
+  _meleeOrig();
+  if(!MP.ativo||G.mode!=='playing')return;
+  for(const r of MP.remotos.values()){
+    if(!r.jogando||r.morto||r.modo2!==G.mode2)continue;
+    if(Math.hypot(r.x-player.x,r.z-player.z)<2.4){
+      mpEnviar({t:'hit',alvo:r.id,dmg:70,de:MP.id,deX:player.x,deZ:player.z,modo2:G.mode2});
+      addFloater(r.x,2.2,r.z,'🔪 70 em '+r.nome,true);
+    }
+  }
+};
+/* ---- interface da sala ---- */
+function mpAbrirTela(){
+  $('scrStart').classList.add('hidden');
+  $('scrMP').classList.remove('hidden');
+  $('mpModoAtual').textContent='Modo da sala: '+modoSel.toUpperCase()+(modoSel==='fases'?' (fase '+(META.progress.selected||1)+')':'');
+  mpLista();
+}
+$('btnMP').addEventListener('click',()=>{initAudio();mpAbrirTela();});
+$('btnMpVoltar').addEventListener('click',()=>{
+  $('scrMP').classList.add('hidden');$('scrStart').classList.remove('hidden');renderLobby();
+});
+$('btnMpCriar').addEventListener('click',()=>{
+  initAudio();
+  const letras='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let cod='';for(let i=0;i<5;i++)cod+=letras[Math.floor(Math.random()*letras.length)];
+  MP.modoSala=modoSel;MP.faseSala=META.progress.selected||1;
+  if(mpEntrarSala(cod,true))toast('🌐 Sala '+cod+' criada! Manda o código pros amigos.');
+});
+$('btnMpEntrar').addEventListener('click',()=>{
+  initAudio();
+  const cod=$('mpInput').value.trim();
+  MP.modoSala=modoSel;MP.faseSala=META.progress.selected||1;
+  if(mpEntrarSala(cod,false))toast('🌐 Entrando na sala '+MP.sala+'…');
+});
+$('btnMpCopiar').addEventListener('click',async()=>{
+  const link=mpLinkSala();
+  try{
+    if(navigator.share){await navigator.share({title:'Arena Neon — sala '+MP.sala,text:'Entra na minha sala do Arena Neon: '+MP.sala,url:link});}
+    else{await navigator.clipboard.writeText(link);toast('🔗 Link da sala copiado!');}
+  }catch(e){toast('🔗 '+link);}
+});
+$('btnMpIniciar').addEventListener('click',()=>{
+  if(!MP.ativo||!MP.host)return;
+  MP.modoSala=modoSel;MP.faseSala=META.progress.selected||1;
+  mpIniciarModo(MP.modoSala,MP.faseSala,true);
+});
+$('btnMpSair').addEventListener('click',mpSairSala);
+/* link com ?sala=XXXX entra direto na tela da sala */
+(function(){
+  try{
+    const q=new URLSearchParams(location.search);
+    const sala=q.get('sala'),modo=q.get('modo');
+    if(modo&&['fases','cs','br'].includes(modo))setModo(modo);
+    if(sala){
+      setTimeout(()=>{
+        mpAbrirTela();
+        $('mpInput').value=sala.toUpperCase();
+        MP.modoSala=modoSel;MP.faseSala=META.progress.selected||1;
+        mpEntrarSala(sala,false);
+        toast('🌐 Você entrou na sala '+sala.toUpperCase()+' pelo link!');
+      },900);
+    }
+  }catch(e){}
+})();
+window.addEventListener('beforeunload',()=>{if(MP.ativo)mpEnviar({t:'bye'});});
+/* gancho de teste multiplayer */
+if(window.__teste){
+  window.__teste.mp={
+    estado:()=>({ativo:MP.ativo,sala:MP.sala,host:MP.host,conectado:MP.conectado,
+      remotos:[...MP.remotos.values()].map(r=>({nome:r.nome,x:+r.x.toFixed(1),z:+r.z.toFixed(1),
+        jogando:r.jogando,modo2:r.modo2,hp:r.hp}))}),
+    criar:cod=>mpEntrarSala(cod||'TESTE',true),
+    entrar:cod=>mpEntrarSala(cod||'TESTE',false),
+    iniciar:(modo,fase)=>mpIniciarModo(modo||'br',fase||1,true),
+    sair:mpSairSala
+  };
+}
+
+
 </script>
 </body>
 </html>
