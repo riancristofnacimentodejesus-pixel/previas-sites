@@ -981,10 +981,10 @@ const PHASES=[
  {nome:'☠ NÚCLEO ÔMEGA',mix:[3,3,2],cor:'#ff2a7a',piso:'#330d26',padrao:'anel',layout:4,elite:.3,cap:5,spawn:1,boss:'omega',dica:'Chefão novo: maior, mais rápido — e ele também aprende você.'}
 ];
 const BOSS_KINDS={
- tita:{label:'TITÃ NEON',hp:1500,speed:1.05,score:3000,armor:'#5e2a6e',chargeMul:1,radialMul:1},
- guardiao:{label:'GUARDIÃO DOURADO',hp:1150,speed:1.22,score:3500,armor:'#8a6a14',chargeMul:.78,radialMul:.9},
- carrasco:{label:'CARRASCO CARMESIM',hp:1650,speed:1.18,score:4500,armor:'#7a1226',chargeMul:.72,radialMul:.8},
- omega:{label:'NÚCLEO ÔMEGA',hp:2600,speed:1.16,score:8000,armor:'#4d0d38',chargeMul:.66,radialMul:.72}
+ tita:{label:'TITÃ NEON',hp:3400,speed:1.22,score:5000,armor:'#5e2a6e',chargeMul:.8,radialMul:.82},
+ guardiao:{label:'GUARDIÃO DOURADO',hp:3000,speed:1.38,score:6000,armor:'#8a6a14',chargeMul:.62,radialMul:.75},
+ carrasco:{label:'CARRASCO CARMESIM',hp:4300,speed:1.34,score:7500,armor:'#7a1226',chargeMul:.58,radialMul:.68},
+ omega:{label:'NÚCLEO ÔMEGA',hp:6800,speed:1.32,score:12000,armor:'#4d0d38',chargeMul:.52,radialMul:.6}
 };
 function phaseCfg(w){return PHASES[Math.max(1,Math.min(TOTAL_WAVES,w||G.wave||1))-1];}
 const WEAPONS=[
@@ -1775,6 +1775,7 @@ function explode(e){
 }
 function damagePlayer(dmg,fromX,fromZ){
   if(G.mode!=='playing')return;
+  if(G.cleared&&G.mode2==='fases')return; // sem dano depois da fase limpa
   if(fromX!==undefined){
     const ang=Math.atan2(fromX-player.x,-(fromZ-player.z))-player.yaw;
     const dd=$('dmgDir');dd.style.transform='translate(-50%,-50%) rotate('+ang+'rad)';
@@ -1856,10 +1857,33 @@ function switchWeapon(i){
   hudCache.ammo=null;updateHUD();
 }
 let muzzleFlash=0;
+function meleeKnife(){
+  // sem bala nunca fica sem saida: faca/soco de perto, dano alto, curto alcance
+  G.fireCd=0.42;player.meleeT=0.32;player.recoil=0.6;buzz(20);sfx.swap();
+  const {dir}=camBasis();
+  addFloater(player.x+dir[0]*1.6,1.7,player.z+dir[2]*1.6,'🔪 FACA!',true);
+  let acertou=false;
+  for(const e of[...enemies]){
+    const dx=e.x-player.x,dz=e.z-player.z,d=Math.hypot(dx,dz);
+    if(d>3.1||e.spawnT>0.4)continue;
+    if(d>0.6&&(dx/d)*dir[0]+(dz/d)*dir[2]<0.35)continue;
+    acertou=true;e.hp-=70*dmgMul();e.flash=1;e.kbX+=dir[0]*3.2;e.kbZ+=dir[2]*3.2;
+    e.staggerT=Math.max(e.staggerT,e.type==='boss'?0.05:0.35);
+    burst(e.x,1.3,e.z,14,[0.85,0.95,1],3.6,0.4,0.14,2);showHitmarker(false);sfx.hit();
+    if(e.hp<=0&&enemies.includes(e))killEnemy(e,false,[e.x,1.3,e.z]);
+  }
+  if(!acertou)addFloater(player.x+dir[0]*1.6,1.35,player.z+dir[2]*1.6,'chega perto pra facada!',false);
+  updateHUD();
+}
 function fire(){
   if(player.alt>0)return; // de paraquedas nao atira
   const w=WEAPONS[G.weapon];
-  if(G.ammo<=0){sfx.empty();startReload();G.fireCd=0.25;return;}
+  if(G.ammo<=0){
+    const semRec=G.obj&&G.obj.tipo==='semrec';
+    const outraComBala=(G.owned||[]).some(i=>i!==G.weapon&&(G.weaponAmmo[i]||0)>0);
+    if(semRec||!outraComBala){meleeKnife();return;}
+    sfx.empty();startReload();G.fireCd=0.25;return;
+  }
   G.ammo--;G.weaponAmmo[G.weapon]=G.ammo;G.fireCd=w.cd;player.recoil=1;muzzleFlash=1;
   {const L=META.bossLearn;L.weaponShots[G.weapon]++;L.shots++;
    const gap=G.time-player.lastShotT;if(gap>0.03&&gap<2.5){L.gapSum+=gap;L.gapN++;}
@@ -1929,7 +1953,7 @@ function shootRay(w,mz){
   for(const h of targets){
     const at=[o[0]+d[0]*h.t,o[1]+d[1]*h.t,o[2]+d[2]*h.t];
     const exposed=h.e.type==='boss'&&h.e.stunT>0;
-    let dmg=(h.crit?w.critDmg:w.dmg)*dmgMul()*(exposed?1.8:1)*(G.scope?1.15:1);
+    let dmg=(h.crit?w.critDmg:w.dmg)*dmgMul()*(exposed?1.8:1)*(G.scope?1.15:1)*(h.e.shieldT>0?0.35:1);
     if(G.obj&&G.obj.tipo==='capa'&&!h.crit&&h.e.type!=='gen'){dmg=0;addFloater(at[0],at[1]+0.7,at[2],'🎯 SÓ CAPA!',false);}
     if(h.e.type==='escudo'&&!h.crit){const fd=faceDir(h.e);if(d[0]*fd[0]+d[2]*fd[2]<-0.35){dmg*=0.12;addFloater(at[0],at[1]+0.7,at[2],'🛡 ESCUDO FRONTAL',false);}}
     h.e.hp-=dmg;h.e.flash=1;
@@ -1988,6 +2012,12 @@ function killEnemy(e,crit,at){
   addTrauma(e.type==='boss'?0.55:e.type==='brute'?0.2:0.09);
   if(e.type==='boss')buzz(70);
   const needHelp=G.health<maxHealth()*0.38;
+  if(G.mode2==='fases'&&e.type!=='boss'&&e.type!=='gen'&&Math.random()<0.14){
+    const naoTenho=[3,4,5,6].filter(i=>!(G.owned||[]).includes(i));
+    const tipo=naoTenho.length&&Math.random()<0.75?'arma'+naoTenho[Math.floor(Math.random()*naoTenho.length)]:(Math.random()<0.6?'municao':'granada');
+    pickups.push({x:e.x,z:e.z,tipo,rar:tipo.startsWith('arma')?'epico':'raro',t:0,life:20});
+    addFloater(e.x,2.3,e.z,tipo.startsWith('arma')?'🔫 ARMA NO CHÃO!':'🔫 MUNIÇÃO NO CHÃO!',true);
+  }
   if(e.type!=='boss'&&Math.random()<(needHelp?0.42:0.2)&&(pickups.length<4||G.mode2==='br')){
     const tipo=needHelp&&Math.random()<0.8?'vida':Math.random()<0.55?'vida':'escudo';
     pickups.push({x:e.x,z:e.z,tipo,t:0,life:14});
@@ -2041,7 +2071,7 @@ function update(dt){
   else{player.x=Math.max(-ARENA+1,Math.min(ARENA-1,player.x));player.z=Math.max(-ARENA+1,Math.min(ARENA-1,player.z));}
   const moving=Math.hypot(player.vx,player.vz);
   if(moving>0.6)player.bob+=dt*moving*1.9;
-  player.recoil=Math.max(0,player.recoil-dt*9);
+  player.recoil=Math.max(0,player.recoil-dt*9);player.meleeT=Math.max(0,(player.meleeT||0)-dt);
   player.swayX*=Math.pow(0.0018,dt);player.swayY*=Math.pow(0.0018,dt);
   muzzleFlash=Math.max(0,muzzleFlash-dt*16);
   // recuperacao do coice: a mira volta sozinha depois de parar de atirar
@@ -2105,6 +2135,8 @@ function update(dt){
   }else if(objectiveDone()&&G.mode==='playing'&&G.mode2==='fases'){
     if(!G.cleared){
       G.cleared=true;G.betweenT=2.6;
+      for(const e of[...enemies])explode(e); // restantes explodem na hora
+      enemies=[];orbs=[];G.spawnQueue=[];G.toSpawn=0;G.boss=null;
       META.progress.cleared=Math.max(META.progress.cleared,G.wave);
       META.progress.unlocked=Math.max(META.progress.unlocked,Math.min(TOTAL_WAVES,G.wave+1));
       META.progress.selected=Math.min(TOTAL_WAVES,G.wave+1);saveMeta();
@@ -2286,6 +2318,36 @@ function update(dt){
         burst(e.x,3.6,e.z,54,[1,0.3,0.5],6,0.85,0.18,3);
         updateHUD();
       }
+      // poder especial de cada chefao: aviso visual + efeito proprio
+      e.powBossT=(e.powBossT===undefined?6:e.powBossT)-dt;
+      if(e.powBossT<=0&&e.stunT<=0&&e.chargeState===0&&e.spawnT<=0){
+        e.powBossT=Math.max(4.2,7.5-e.bossPhase*0.9);
+        const kind=e.bossKind||'tita';
+        if(kind==='guardiao'){
+          e.shieldT=3.2;showBanner('🛡 ESCUDO DOURADO!','Dano reduzido por 3s — ele chamou drones!');
+          burst(e.x,3.2,e.z,40,[1,0.82,0.25],5,0.7,0.16,2);sfx.boss();
+          const da=enemies.filter(x=>x.type==='drone').length;
+          for(let k=0;k<Math.max(0,3-da);k++)spawnEnemy('drone',Math.max(-ARENA+1.5,Math.min(ARENA-1.5,e.x+(k-1)*3.6)),e.z+2);
+        }else if(kind==='carrasco'){
+          burst(e.x,2.6,e.z,36,[1,0.2,0.35],5,0.6,0.16,2);sfx.swap();
+          const bx=player.x-Math.sin(player.yaw)*4.2,bz=player.z+Math.cos(player.yaw)*4.2;
+          e.x=Math.max(-ARENA+1.5,Math.min(ARENA-1.5,bx));e.z=Math.max(-ARENA+1.5,Math.min(ARENA-1.5,bz));
+          e.meleeWind=0.55;showBanner('🗡 CARRASCO ATRÁS DE VOCÊ!','Vira e desvia do golpe!');
+          burst(e.x,2.6,e.z,36,[1,0.2,0.35],5,0.6,0.16,2);
+        }else{ // tita: onda de choque / omega: onda + leque rapido
+          showBanner(kind==='omega'?'☠ PULSO ÔMEGA!':'🌊 ONDA DE CHOQUE!','Pule pra longe do anel de orbes!');
+          sfx.boom(true);addTrauma(0.3);
+          const gapA=Math.atan2(player.z-e.z,player.x-e.x);
+          for(let k=0;k<20;k++){const a=k/20*6.283;
+            let da=Math.abs(((a-gapA)%6.283+6.283)%6.283);if(da>3.1416)da=6.283-da;
+            if(da<0.34)continue;
+            orbs.push({x:e.x,y:0.7,z:e.z,vx:Math.cos(a)*9.5,vy:0,vz:Math.sin(a)*9.5,life:3.6,dmg:15,fromX:e.x,fromZ:e.z});}
+          if(kind==='omega')for(let k=-2;k<=2;k++){const a=gapA+k*0.16;
+            orbs.push({x:e.x,y:2.6,z:e.z,vx:Math.cos(a)*17,vy:-0.6,vz:Math.sin(a)*17,life:3,dmg:16,fromX:e.x,fromZ:e.z});}
+          burst(e.x,1.2,e.z,50,[0.75,0.35,1],6.5,0.8,0.18,3);
+        }
+      }
+      if(e.shieldT>0)e.shieldT-=dt;
       // habilidades por fase
       if(e.stunT<=0&&e.chargeState===0&&e.bossPhase>=2){
         e.chargeT-=dt;e.radialT-=dt;
@@ -2308,7 +2370,7 @@ function update(dt){
       }
     }
     // tiro inimigo: aviso justo, token, lead parcial, so com visao
-    const teleTime=e.type==='boss'?0.6:e.type==='sniper'?1.1:e.type==='brute'?0.68:e.type==='robot'?0.52:0.4;
+    const teleTime=e.type==='boss'?0.5:e.type==='sniper'?1.1:e.type==='brute'?0.68:e.type==='robot'?0.52:0.4;
     if(player.alt<=0&&(e.hasLOS||e.radialPending)&&e.stunT<=0&&e.chargeState===0&&dist<(e.radialPending?32:e.type==='sniper'?52:G.mode2==='br'?50:27)&&dist>(e.type==='boss'?3.6:2.6)){
       if(e.teleT>0){
         const before=e.teleT;
@@ -2345,7 +2407,7 @@ function update(dt){
             const err=0.10+dist*0.012;
             tgt[0]+=(Math.random()*2-1)*err;tgt[2]+=(Math.random()*2-1)*err;
             const vx=tgt[0]-from[0],vy=tgt[1]-from[1],vz=tgt[2]-from[2],vl=Math.hypot(vx,vy,vz)||1;
-            const tiros=e.type==='boss'?(e.bossPhase>=3?5:e.bossPhase>=2?3:2):1;
+            const tiros=e.type==='boss'?(e.bossPhase>=3?7:e.bossPhase>=2?5:3):1;
             for(let k=0;k<tiros;k++){
               const ang=(k-(tiros-1)/2)*0.14,ca=Math.cos(ang),sa=Math.sin(ang);
               const rx=vx/vl*ca-vz/vl*sa,rz=vx/vl*sa+vz/vl*ca;
@@ -2357,7 +2419,7 @@ function update(dt){
               burst(from[0],from[1],from[2],5,[1,0.6,0.25],2,0.18,0.14,0);
               if(G.br){G.br.shots=(G.br.shots||0)+1;G.br.shotMarks.push({x:e.x,z:e.z,t:2.5});}}
           }
-            e.shootT=((e.type==='boss'?Math.max(1.45,1.9-((e.learnPr||learnProfile()).level)*0.09):e.type==='drone'?1.8:G.mode2==='br'?1.15:G.mode2==='cs'?1.7:2.1)+Math.random()*(G.mode2==='br'?0.55:0.8)-Math.min(0.7,G.wave*0.035))*(e.type==='boss'?1:(phaseCfg(G.wave).shoot||1));
+            e.shootT=((e.type==='boss'?Math.max(1.05,1.4-((e.learnPr||learnProfile()).level)*0.09):e.type==='drone'?1.8:G.mode2==='br'?1.15:G.mode2==='cs'?1.7:2.1)+Math.random()*(G.mode2==='br'?0.55:0.8)-Math.min(0.7,G.wave*0.035))*(e.type==='boss'?1:(phaseCfg(G.wave).shoot||1));
         }
       }else{
         e.shootT-=dt;
@@ -2490,7 +2552,22 @@ function drawRobot(b,e){
     if(e.teleT>0){p=local(0.16,1.37,-1.42);
       b.sphere(p[0],p[1],p[2],0.09*s,hex('#ffcf6b'),2.6,1,8,6);} // clarão antes do tiro
   }
-  if(e.type==='escudo'){p=local(0,1.25,-0.62);b.box(p[0],p[1],p[2],basis[0],basis[1],basis[2],1.25*s,1.9*s,0.09*s,hex('#35e0ff'),0.85);}
+  if(e.type==='escudo'){ // escudo proporcional e segmentado: robo visivel atras, cabeca por cima
+    const mold=hex('#16324a'),painel=hex('#1d6e8c'),brilho=hex('#7ce8ff');
+    for(const sx of[-0.36,0.36]){p=local(sx,0.92,-0.6);
+      b.box(p[0],p[1],p[2],basis[0],basis[1],basis[2],0.3*s,0.98*s,0.06*s,painel,0.62);}
+    p=local(0,0.78,-0.62);b.box(p[0],p[1],p[2],basis[0],basis[1],basis[2],0.34*s,0.72*s,0.06*s,painel,0.68); // centro mais baixo: peito visivel
+    p=local(0,1.5,-0.6);b.box(p[0],p[1],p[2],basis[0],basis[1],basis[2],1.02*s,0.2*s,0.07*s,painel,0.7); // faixa do topo abaixo da cabeca
+    p=local(0,1.38,-0.63);b.box(p[0],p[1],p[2],basis[0],basis[1],basis[2],0.7*s,0.09*s,0.04*s,hex('#0c1626'),1); // visor
+    for(const sx of[-0.54,0.54]){p=local(sx,1.02,-0.5);
+      b.box(p[0],p[1],p[2],basis[0],basis[1],basis[2],0.08*s,1.3*s,0.3*s,mold,1);} // laterais
+    p=local(0,1.62,-0.6);b.box(p[0],p[1],p[2],basis[0],basis[1],basis[2],1.08*s,0.07*s,0.09*s,brilho,1.6); // borda neon
+    p=local(0,0.4,-0.6);b.box(p[0],p[1],p[2],basis[0],basis[1],basis[2],1.02*s,0.09*s,0.09*s,mold,1); // base
+    p=local(0,0.95,-0.67);b.box(p[0],p[1],p[2],basis[0],basis[1],basis[2],0.22*s,0.34*s,0.04*s,brilho,1.8); // emblema
+    p=local(0,0.95,-0.7);b.sphere(p[0],p[1],p[2],0.07*s,hex('#ffffff'),2.1,1,8,6);
+    for(const sx of[-0.36,0.36]){p=local(sx,0.55,-0.64);
+      b.box(p[0],p[1],p[2],basis[0],basis[1],basis[2],0.24*s,0.06*s,0.04*s,brilho,1.4);}
+  }
   if(e.type==='gen'){p=local(0,1.1,0);b.sphere(p[0],p[1],p[2],0.75,hex('#ff9a2a'),1.6+Math.sin(G.time*7+e.phase)*0.7,1,12,8);}
   // cabeça + visor (ponto crítico)
   p=local(0,1.92,0);b.box(p[0],p[1],p[2],basis[0],basis[1],basis[2],0.5*s,0.44*s,0.48*s,armor);
@@ -2531,7 +2608,8 @@ function drawGun(b){
   const rollArma=recarregando?Math.sin(prog*Math.PI)*0.5:0;      // gira p/ recarregar
   const magFora=recarregando?Math.sin(Math.min(1,prog*1.15)*Math.PI):0; // carregador sai e volta
   const ferrolho=player.recoil;                                   // ferrolho cicla a cada tiro
-  const cx=0.205+bobX-player.swayX*0.03,cy=-0.235+bobY+raise-dip,cz=0.82-kick;
+  const facada=player.meleeT>0?Math.sin((0.32-player.meleeT)/0.32*Math.PI):0;
+  const cx=0.205+bobX-player.swayX*0.03-facada*0.34,cy=-0.235+bobY+raise-dip+facada*0.16,cz=0.82-kick+facada*0.22;
   const cr=Math.cos(rollArma),sr=Math.sin(rollArma);
   const at=(lx,ly,lz)=>{const rx=lx*cr-ly*sr,ry=lx*sr+ly*cr;
     return[o[0]+right[0]*(cx+rx)+up[0]*(cy+ry)+dir[0]*(cz+lz),
@@ -2986,18 +3064,25 @@ let allies=[];
 const OBJ_POR_FASE={2:'cristais',3:'capa',4:'defender',5:'geradores',6:'sobreviver',7:'torres',9:'semrec',10:'cristais',12:'sobreviver',13:'defender',14:'geradores',16:'torres',17:'capa',18:'semrec',19:'cristais',20:'defender',21:'sobreviver'};
 const OBJ_NOME={cristais:'💎 Colete os cristais',capa:'🎯 Só capa (crítico)',defender:'🛡 Defenda o núcleo',geradores:'⚙ Destrua os geradores',sobreviver:'⏱ Sobreviva',torres:'📡 Ative as torres',semrec:'🚫 Sem recarregar'};
 const LOOT_COR={comum:'#cfe6ff',raro:'#35e0ff',epico:'#c77dff',lendario:'#ffd23e'};
+function posLivre(x,z){ // nunca loot/cristal dentro de parede ou cobertura
+  for(let t=0;t<16;t++){let livre=true;
+    for(const c of colliders)if(Math.abs(x-c.x)<c.hx+0.9&&Math.abs(z-c.z)<c.hz+0.9){livre=false;break;}
+    if(livre)break;x*=0.82;z*=0.82;}
+  return[x,z];
+}
 function scatterLoot(n,raio){
   const tipos=[['municao','comum'],['kit','raro'],['colete','epico'],['capacete','raro'],['granada','raro'],['mira','epico'],['arma3','raro'],['arma4','epico'],['arma5','lendario'],['arma6','epico'],['vida','comum'],['escudo','comum']];
   for(let i=0;i<n;i++){
     const t=tipos[Math.floor(Math.random()*tipos.length)];
     const a=Math.random()*6.283,r=4+Math.random()*(raio||ARENA-5);
-    pickups.push({x:Math.cos(a)*r,z:Math.sin(a)*r,tipo:t[0],rar:t[1],t:Math.random()*3,life:999});
+    const [lx,lz]=posLivre(Math.cos(a)*r,Math.sin(a)*r);pickups.push({x:lx,z:lz,tipo:t[0],rar:t[1],t:Math.random()*3,life:999});
   }
 }
 function setupObjective(cfg){
   G.obj=null;allies=[];
   setArenaSize(G.wave>=16?30:G.wave>=9?26:21);
   applyPhaseLayout(cfg);
+  scatterLoot(G.wave>=9?3:2,ARENA-4); // arma/municao no chao em toda fase
   if(G.wave>=9){ // mapa maior: segredos nos cantos
     pickups.push({x:-ARENA+3,z:-ARENA+3,tipo:'arma5',rar:'lendario',t:0,life:999});
     pickups.push({x:ARENA-3,z:-ARENA+3,tipo:'kit',rar:'epico',t:0,life:999});
@@ -3007,10 +3092,10 @@ function setupObjective(cfg){
   const tipo=OBJ_POR_FASE[G.wave];
   if(!tipo||cfg.boss)return;
   const o=G.obj={tipo,t:0,feito:0,alvo:0,trickle:4,extra:0};
-  if(tipo==='cristais'){o.alvo=6;for(let i=0;i<6;i++){const a=i/6*6.283+0.5;pickups.push({x:Math.cos(a)*(ARENA-6),z:Math.sin(a)*(ARENA-6),tipo:'cristal',rar:'epico',t:i,life:999});}}
+  if(tipo==='cristais'){o.alvo=6;for(let i=0;i<6;i++){const a=i/6*6.283+0.5;const [cx2,cz2]=posLivre(Math.cos(a)*(ARENA-6),Math.sin(a)*(ARENA-6));pickups.push({x:cx2,z:cz2,tipo:'cristal',rar:'epico',t:i,life:999});}}
   if(tipo==='defender'){o.core=600;o.coreMax=600;}
   if(tipo==='geradores'){o.alvo=3;[[-13,-13],[13,-13],[0,-ARENA+5]].forEach(p=>spawnEnemy('gen',p[0],p[1]));}
-  if(tipo==='sobreviver'){o.alvo=45;}
+  if(tipo==='sobreviver'){o.alvo=50;o.trickle=2.5;}
   if(tipo==='torres'){o.alvo=3;o.torres=[{x:-14,z:-10,prog:0,on:false},{x:14,z:-10,prog:0,on:false},{x:0,z:8,prog:0,on:false}];}
   setTimeout(()=>{if(G.mode==='playing'&&G.obj===o)showBanner(OBJ_NOME[tipo],'Objetivo da fase — olha o topo da tela!');},2600);
 }
@@ -3056,10 +3141,17 @@ function objectiveTick(dt){
   if(!o){objHud('');return;}
   o.t+=dt;
   // reforço sob pressão nos objetivos de coleta/tempo/torre
-  if((o.tipo==='cristais'||o.tipo==='sobreviver'||o.tipo==='torres')&&o.extra<16){
+  if((o.tipo==='cristais'||o.tipo==='sobreviver'||o.tipo==='torres')&&o.extra<(o.tipo==='sobreviver'?60:16)){
     o.trickle-=dt;
-    if(o.trickle<=0&&enemies.length<6){o.trickle=5.5;o.extra++;
-      spawnEnemy(['drone','robot','kamikaze','teleporte'][Math.floor(Math.random()*4)]);}
+    const cap=o.tipo==='sobreviver'?Math.min(10,6+Math.floor(o.t/12)):6;
+    if(o.trickle<=0&&enemies.length<cap){
+      o.trickle=o.tipo==='sobreviver'?Math.max(1.5,4.6-o.t*0.065):5.5;o.extra++;
+      const pool=o.tipo==='sobreviver'&&o.t>28?['robot','kamikaze','escudo','sniper','teleporte','brute','curador']
+        :o.tipo==='sobreviver'&&o.t>14?['drone','robot','kamikaze','escudo','teleporte']
+        :['drone','robot','kamikaze','teleporte'];
+      spawnEnemy(pool[Math.floor(Math.random()*pool.length)]);
+      if(o.tipo==='sobreviver'&&o.t>32&&enemies.length<cap)spawnEnemy(pool[Math.floor(Math.random()*pool.length)]);
+    }
   }
   if(o.tipo==='defender'){
     for(const e of enemies)if(Math.hypot(e.x,e.z)<4.2&&e.type!=='drone'){o.core-=dt*22;e.staggerT=Math.max(e.staggerT,0.1);}
@@ -3837,7 +3929,12 @@ window.__teste={
   startCS,startBR,setModo,
   loot:()=>pickups.map(p=>p.tipo),
   pegarLoot:()=>{if(pickups[0]){player.x=pickups[0].x;player.z=pickups[0].z;return pickups[0].tipo;}return null;},
-  tipos:()=>enemies.map(e=>e.type)
+  tipos:()=>enemies.map(e=>e.type),
+  spawn:(t,x,z)=>{spawnEnemy(t,x,z);enemies[enemies.length-1].spawnT=0;return enemies.length;},
+  semBala:()=>{G.ammo=0;G.weaponAmmo=G.weaponAmmo.map(()=>0);G.reloading=0;},
+  faca:()=>{meleeKnife();return G.kills;},
+  forcarLimpar:()=>{if(G.obj){G.obj.feito=G.obj.alvo;G.obj.t=G.obj.alvo;}G.toSpawn=0;G.spawnQueue=[];},
+  objInfo:()=>G.obj?{tipo:G.obj.tipo,t:+G.obj.t.toFixed(1),extra:G.obj.extra}:null
 };
 
 /* ---------------- paisagem: trava de orientação + pausa ao virar em pé ---------------- */
