@@ -1369,6 +1369,7 @@ function renderPhases(){
     META.progress.selected=+b.dataset.phase;saveMeta();sfx.swap();renderPhases();renderLobby();});
 }
 function openPanel(id,render){
+  marcarTransicaoUI();
   initAudio();if(AC&&AC.state==='suspended')AC.resume();
   $('scrStart').classList.add('hidden');
   $(id).classList.remove('hidden');
@@ -1546,6 +1547,19 @@ function pullGacha(){
     gachaBusy=false;renderLobby();
   },920);
 }
+
+/* anti-toque-fantasma: clique que comecou em outra tela nao abre loja/painel */
+let uiTransicaoEm=0,uiPointerAlvo=null;
+function marcarTransicaoUI(){uiTransicaoEm=performance.now();}
+document.addEventListener('pointerdown',e=>{uiPointerAlvo=e.target.closest?e.target.closest('button'):null;},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+  const painel=b.closest('#scrStart,.panelScreen,#scrBuy,#scrPause,#scrOver,#scrWin,#scrHow');
+  if(painel&&(performance.now()-uiTransicaoEm<450||(uiPointerAlvo&&uiPointerAlvo!==b))){
+    e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
+  }
+  uiPointerAlvo=null;
+},true);
 function wireMetaUI(){
   $('btnPhases').onclick=()=>openPanel('scrPhases',renderPhases);
   $('btnPlayPhase').onclick=()=>startGame(META.progress.selected);
@@ -1709,6 +1723,7 @@ function showTouchUI(on){
   $('btnWeapon').classList.toggle('hidden',!on);
 }
 function startGame(waveArg){
+  marcarTransicaoUI();
   initAudio();if(AC&&AC.state==='suspended')AC.resume();
   const startWave=Number.isInteger(waveArg)?Math.max(1,Math.min(TOTAL_WAVES,waveArg)):(META.progress.selected||1);
   G.startWave=startWave;
@@ -1724,6 +1739,7 @@ function startGame(waveArg){
   updateHUD();
 }
 function goMenu(){
+  marcarTransicaoUI();
   G.mode='menu';G.mode2='fases';allies=[];G.obj=null;objHud('');player.alt=0;$('minimap').classList.add('hidden');setArenaSize(21,'arena');$('scrBuy').classList.add('hidden');syncGrenadeBtn();enemies=[];orbs=[];beams=[];pickups=[];G.boss=null;
   ['scrPause','scrOver','scrWin','scrHow','scrShop','scrGacha','scrVault','scrMissions','scrConfig','scrProfile','scrPhases'].forEach(id=>$(id).classList.add('hidden'));
   $('scrStart').classList.remove('hidden');showTouchUI(false);
@@ -1788,7 +1804,7 @@ function nextWave(){
 function addTrauma(v){G.trauma=Math.min(1,(G.trauma||0)+v);}
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 function pauseGame(){
-  if(G.mode!=='playing')return;G.mode='paused';clearInputs();
+  if(G.mode!=='playing')return;marcarTransicaoUI();G.mode='paused';clearInputs();
   $('pauseStats').innerHTML='Pontos: <b>'+G.score+'</b> · Fase '+G.wave+'/'+TOTAL_WAVES+' · Abates: '+G.kills+'<br>◆ '+META.coins+' Neons · Recorde: '+record.score;
   $('scrPause').classList.remove('hidden');
   if(document.pointerLockElement)document.exitPointerLock();
@@ -1808,6 +1824,7 @@ function endRun(won){
   return earned;
 }
 function gameOver(){
+  marcarTransicaoUI();
   G.mode='over';sfx.over();G.shake=0.6;
   const earned=endRun(false);
   $('overStats').innerHTML='🏆 '+G.score+' pontos'+(G.newRecord?' <span style="color:#ffd23e">★ NOVO RECORDE!</span>':'')+
@@ -1817,6 +1834,7 @@ function gameOver(){
   if(document.pointerLockElement)document.exitPointerLock();
 }
 function victoryGame(){
+  marcarTransicaoUI();
   G.mode='win';sfx.win();G.shake=0.25;
   const earned=endRun(true);
   burst(player.x,2.4,player.z-4,60,[1,0.82,0.25],6,1.1,0.18,4);
@@ -1893,7 +1911,7 @@ function spawnEnemy(forceType,atX,atZ,bossKind){
     bossPhase:1,summoned:{},chargeT:5.5,chargeState:0,chargeDX:0,chargeDZ:0,stunT:0,radialT:6,
     powT:1.5+Math.random()*1.5,bossKind:bossKind||'tita',bossLabel:bk.label,chargeMul:bk.chargeMul,radialMul:bk.radialMul,armorCor:bk.armor,
     /* humanoide preciso (BR/CS): corpo de gente, arma nas mãos, IA de bot */
-    humanoid:(G.mode2==='br'||G.mode2==='cs'||type==='ally')&&!['drone','boss','brute','gen'].includes(type),
+    humanoid:(G.mode2==='br'||G.mode2==='cs'||type==='ally')&&!['drone','boss','gen'].includes(type),altura:0.98+((Math.random()*5)|0)*0.01,
     skill:0.45+Math.random()*0.5,thinkT:Math.random()*0.35,targetRef:null,combatT:0,
     burstLeft:0,reloadT:0,muzzleT:0,crouch:0,crouchWant:0,runPhase:Math.random()*6.28,
     lastX:x,lastZ:z,velX:0,velZ:0,moveSpeed:0,lean:0,bobY:0,wp:null,healT:0,
@@ -2774,7 +2792,7 @@ function drawHumanoid(b,e){
   const leanF=correndo?Math.min(0.30,e.moveSpeed*0.045):0.03;         // inclina pra frente correndo
   const latVel=e.velX*Math.cos(yaw)+e.velZ*Math.sin(yaw);
   const leanS=Math.max(-0.22,Math.min(0.22,-latVel*0.035));          // inclina no strafe
-  const grow=e.spawnT>0?Math.max(0.5,1-e.spawnT/0.55):1;
+  const grow=0.95*(e.altura||1); // altura humana padrao ~1,8m, sem encolher no spawn
   const pal=HUM_PALETTES[(e.palette||0)%HUM_PALETTES.length];
   const flash=e.flash>0.4;
   const roupa=flash?hex('#ffffff'):e.type==='ally'?hex('#1c5e6e'):hex(pal.roupa);
@@ -2887,7 +2905,7 @@ function drawHumanoid(b,e){
 function drawRobot(b,e){
   if(e.humanoid){drawHumanoid(b,e);return;}
   const f=faceDir(e),yaw=Math.atan2(-f[0],-f[2]);
-  const s=(e.type==='boss'?2.6:e.type==='brute'?1.45:1)*(e.spawnT>0?Math.max(0.45,1-e.spawnT/(e.type==='boss'?1.1:0.55)):1);
+  const s=e.type==='boss'?2.6:(e.type==='brute'?0.84:0.74)*(e.altura||1); // NPC comum ~1,8m, variacao minima
   const armor=e.flash>0.4?hex('#ffffff'):e.elite?hex('#c9971c'):(e.type==='boss'?hex(e.armorCor||'#5e2a6e'):e.type==='brute'?hex('#8a4a5e'):e.type==='escudo'?hex('#2a7a8c'):e.type==='curador'?hex('#2e8c4a'):e.type==='teleporte'?hex('#7a2a8c'):e.type==='kamikaze'?hex('#c22a2a'):e.type==='sniper'?hex('#2a2a3c'):e.type==='invocador'?hex('#8c6a14'):e.type==='ally'?hex('#1c6e8c'):hex('#7c8cb4'));
   const darkM=hex('#2c3350'),accent=(e.type==='boss'||e.type==='brute'||e.type==='kamikaze')?hex('#ff3b6b'):e.type==='curador'?hex('#2ee66b'):e.type==='ally'?hex('#35e0ff'):hex('#ffd23e');
   const basis=basisFromYawPitchRoll(yaw,0,0);
@@ -2973,7 +2991,7 @@ function drawRobot(b,e){
 }
 function drawHealthBar(b,e,right,up,dir){
   if(e.hp>=e.maxHp||e.spawnT>0||e.type==='boss')return;
-  const y=e.type==='drone'?e.y+0.95:e.humanoid?2.08:2.45*(e.type==='brute'?1.45:1);
+  const y=e.type==='drone'?e.y+0.95:e.humanoid?1.98:1.95;
   const w=e.type==='brute'?1.5:1.0,frac=Math.max(0,e.hp/e.maxHp);
   const quad=(cx,cy,cz,hw,hh,col)=>{
     const a=[cx-right[0]*hw-up[0]*hh,cy-right[1]*hw-up[1]*hh,cz-right[2]*hw-up[2]*hh];
@@ -3654,6 +3672,7 @@ function startCS(){
   csBuy();
 }
 function csBuy(){
+  marcarTransicaoUI();
   const cs=G.cs;cs.round++;cs.fase='compra';G.mode='paused';clearInputs();objHud('');
   $('buyTitle').textContent='🛒 COMPRA — ROUND '+cs.round+' · PLACAR '+cs.meu+' x '+cs.deles;
   $('buyInfo').innerHTML='💰 Ouro: <b style="color:#ffd23e">'+cs.ouro+'</b> · '+(cs.round<=4?'Você ATACA: plante a bomba neon no site A ou B, ou elimine o esquadrão.':'Você DEFENDE: impeça o plant ou desarme a bomba.')+' Primeiro a 5 rounds.';
