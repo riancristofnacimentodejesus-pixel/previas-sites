@@ -1760,13 +1760,13 @@ function startGame(waveArg){
   META.stats.matches++;saveMeta();
   player.x=0;player.z=13;player.yaw=0;player.pitch=0;player.vx=player.vz=0;player.alt=0;player.ads=0;player.jumpY=0;player.jumpVy=0;adsHeld=false;$('btnAds').classList.remove('on');$('minimap').classList.add('hidden');
   enemies=[];orbs=[];particles=[];scraps=[];beams=[];floaters=[];pickups=[];allies=[];G.obj=null;G.br=null;G.cs=null;objHud('');
-  ['scrStart','scrPause','scrOver','scrWin','scrHow','scrShop','scrGacha','scrVault','scrMissions','scrConfig','scrProfile','scrPhases'].forEach(id=>$(id).classList.add('hidden'));
+  ['scrStart','scrPause','scrOver','scrWin','scrHow','scrShop','scrGacha','scrVault','scrMissions','scrConfig','scrProfile','scrPhases','scrBuy'].forEach(id=>$(id).classList.add('hidden'));
   showTouchUI(true);
   nextWave();
   updateHUD();
 }
 function goMenu(){
-  marcarTransicaoUI();
+  marcarTransicaoUI();if(typeof csCancelarCompraPendente==='function')csCancelarCompraPendente();
   G.mode='menu';G.mode2='fases';allies=[];G.obj=null;objHud('');player.alt=0;$('minimap').classList.add('hidden');setArenaSize(21,'arena');$('scrBuy').classList.add('hidden');syncGrenadeBtn();enemies=[];orbs=[];beams=[];pickups=[];G.boss=null;
   ['scrPause','scrOver','scrWin','scrHow','scrShop','scrGacha','scrVault','scrMissions','scrConfig','scrProfile','scrPhases'].forEach(id=>$(id).classList.add('hidden'));
   $('scrStart').classList.remove('hidden');showTouchUI(false);
@@ -1836,7 +1836,7 @@ function pauseGame(){
   $('scrPause').classList.remove('hidden');
   if(document.pointerLockElement)document.exitPointerLock();
 }
-function resumeGame(){if(G.mode!=='paused')return;G.mode='playing';$('scrPause').classList.add('hidden');}
+function resumeGame(){if(G.mode!=='paused')return;if(G.mode2==='cs'&&G.cs&&G.cs.fase!=='round'){$('scrPause').classList.add('hidden');return;}G.mode='playing';$('scrPause').classList.add('hidden');}
 function endRun(won){
   if(G.endRunDone)return G.coinsRun||0; // recompensa uma vez so, nunca duplica
   G.endRunDone=true;
@@ -2250,7 +2250,7 @@ function showHitmarker(crit){
 }
 function muzzleWorld(){
   const {dir,right,up}=camBasis(),o=eyePos();
-  const k=player.recoil*0.09,adsK=player.ads||0,lat=0.24*(1-adsK),alt2=-0.2+adsK*0.05,fwd2=0.85-adsK*0.15-k;
+  const k=player.recoil*0.09,adsK=player.ads||0,lat=0.205*(1-adsK),alt2=-0.2+adsK*0.11,fwd2=0.85+adsK*0.75-k;
   return[o[0]+right[0]*lat+up[0]*alt2+dir[0]*fwd2,
          o[1]+right[1]*lat+up[1]*alt2+dir[1]*fwd2,
          o[2]+right[2]*lat+up[2]*alt2+dir[2]*fwd2];
@@ -3064,9 +3064,15 @@ function drawGun(b){
   const magFora=recarregando?Math.sin(Math.min(1,prog*1.15)*Math.PI):0; // carregador sai e volta
   const ferrolho=player.recoil;                                   // ferrolho cicla a cada tiro
   const facada=player.meleeT>0?Math.sin((0.32-player.meleeT)/0.32*Math.PI):0;
-  const cx=(0.205*(1-adsK))+bobX-player.swayX*0.03*(1-adsK*0.7)-facada*0.34,cy=(-0.235+adsK*0.075)+bobY+raise-dip+facada*0.16,cz=0.82-adsK*0.2-kick+facada*0.22;
+  /* ADS: arma vai PRA FRENTE e encolhe um pouco, com a mira dela no centro.
+     (antes vinha pra tras e a coronha colava na camera = caixa vermelha/preta) */
+  const miraY=[0.15,0.155,0.145,0.16,0.16,0.155,0.125][w]||0.15;
+  const gunScale=1-adsK*0.38;
+  const cx=(0.205*(1-adsK))+bobX-player.swayX*0.03*(1-adsK*0.7)-facada*0.34,
+        cy=(-0.235*(1-adsK)-miraY*gunScale*adsK)+bobY+raise-dip+facada*0.16,
+        cz=0.82+adsK*0.48-kick+facada*0.22;
   const cr=Math.cos(rollArma),sr=Math.sin(rollArma);
-  const at=(lx,ly,lz)=>{const rx=lx*cr-ly*sr,ry=lx*sr+ly*cr;
+  const at=(lx,ly,lz)=>{lx*=gunScale;ly*=gunScale;lz*=gunScale;const rx=lx*cr-ly*sr,ry=lx*sr+ly*cr;
     return[o[0]+right[0]*(cx+rx)+up[0]*(cy+ry)+dir[0]*(cz+lz),
            o[1]+right[1]*(cx+rx)+up[1]*(cy+ry)+dir[1]*(cz+lz),
            o[2]+right[2]*(cx+rx)+up[2]*(cy+ry)+dir[2]*(cz+lz)];};
@@ -3079,9 +3085,9 @@ function drawGun(b){
     const U2=[up[0]*ca+dir[0]*sa,up[1]*ca+dir[1]*sa,up[2]*ca+dir[2]*sa];
     const D2=[dir[0]*ca-up[0]*sa,dir[1]*ca-up[1]*sa,dir[2]*ca-up[2]*sa];
     const R2=[right[0]*cr+up[0]*sr,right[1]*cr+up[1]*sr,right[2]*cr+up[2]*sr];
-    b.box(p[0],p[1],p[2],R2,U2,D2,sx,sy,sz,col,glow);
+    b.box(p[0],p[1],p[2],R2,U2,D2,sx*gunScale,sy*gunScale,sz*gunScale,col,glow);
   };
-  const esfera=(lx,ly,lz,r,col,glow)=>{const p=at(lx,ly,lz);b.sphere(p[0],p[1],p[2],r,col,glow,1,10,7);};
+  const esfera=(lx,ly,lz,r,col,glow)=>{const p=at(lx,ly,lz);b.sphere(p[0],p[1],p[2],r*gunScale,col,glow,1,10,7);};
   /* ---- maos com luva e dedos + manga ---- */
   part(0.03,-0.37,-0.34,0.13,0.16,0.34,hex(skin.sleeve));                    // manga
   part(-0.005,-0.245,-0.15,0.105,0.14,0.17,hex(skin.glove));                 // mao do gatilho
@@ -3212,6 +3218,15 @@ function drawGun(b){
     part(0.05,0.0,0.08,0.012,0.045,0.46,acc,1.9);
     part(-0.05,0.0,0.08,0.012,0.045,0.46,acc,1.9);
     part(0,0.1,-0.3,0.06,0.04,0.16,org,0.95);                                // topo da skin
+  }
+  if(adsK>0.25){ /* mira de verdade: moldura aberta + ponto brilhante no centro */
+    const my=miraY;
+    part(-0.052,my,-0.02,0.016,0.11,0.03,metal);part(0.052,my,-0.02,0.016,0.11,0.03,metal);
+    part(0,my+0.06,-0.02,0.12,0.016,0.03,metal);part(0,my-0.06,-0.02,0.07,0.02,0.05,metal2);
+    esfera(0,my,-0.02,0.017,hex('#ff3344'),3.2);
+    part(0,0.098,0.28,0.016,0.012,0.72,acc,2.1); /* trilho neon ate o cano */
+    part(-0.048,0.02,0.05,0.01,0.05,0.5,acc,1.7);part(0.048,0.02,0.05,0.01,0.05,0.5,acc,1.7);
+    part(0,-0.02,-0.585,0.075,0.17,0.015,org,1.15);part(0,-0.02,-0.59,0.02,0.17,0.01,acc,2.0); /* soleira neon: nada de placa preta */
   }
   if(muzzleFlash>0){
     const mzZ=w===5?0.92:w===1?0.76:w===3?0.76:0.84;
@@ -3710,15 +3725,29 @@ function drawObjective3D(b){
     for(let i=0;i<16;i++){const a=i/16*6.283;b.boxYaw(t.x+Math.cos(a)*3.2,0.06,t.z+Math.sin(a)*3.2,0.9,0.06,0.25,-a,hex(t.on?'#2ee66b':'#ffd23e'),1.3);}}
 }
 /* ---------- CS 4x4 estilo Contra Squad (bots) ---------- */
+let csBuyTimer=null,csBuyToken=0;
+function csCancelarCompraPendente(){csBuyToken++;if(csBuyTimer){clearTimeout(csBuyTimer);csBuyTimer=null;}}
 function startCS(){
+  csCancelarCompraPendente();
   startGame(3);G.mode2='cs';G.ultimoModo='cs';G.obj=null;pickups=[];enemies=[];G.spawnQueue=[];G.toSpawn=0;
   G.cs={round:0,meu:0,deles:0,ouro:800,sites:[{x:-26,z:-26,cor:'#ffd23e',nome:'A'},{x:26,z:-26,cor:'#35e0ff',nome:'B'}],bomb:null,plant:0,defuse:0,tempo:0,fase:'compra',mapa:'Cidade Tática Neon'};
   setArenaSize(34,'cs');G.phaseCovers=[]; // mapa CS próprio: nada da arena das fases
-  csBuy();
+  csBuy('inicio');
 }
-function csBuy(){
+function csBuy(origem){
+  const cs=G.cs;
+  /* LOJA DO CS: so abre entre rounds. Nunca durante o round, nunca por timer velho. */
+  if(G.mode2!=='cs'||!cs)return false;
+  const permitido=(origem==='inicio'&&cs.fase==='compra'&&cs.round===0)||(origem==='entre-rounds'&&cs.fase==='fim');
+  if(!permitido){if(cs.fase==='round')$('scrBuy').classList.add('hidden');return false;}
+  csCancelarCompraPendente();
   marcarTransicaoUI();
-  const cs=G.cs;cs.round++;cs.fase='compra';G.mode='paused';clearInputs();objHud('');
+  cs.round++;cs.fase='compra';G.mode='paused';clearInputs();objHud('');
+  renderCsBuy();
+  return true;
+}
+function renderCsBuy(){
+  const cs=G.cs;if(G.mode2!=='cs'||!cs||cs.fase!=='compra')return false;
   $('buyTitle').textContent='🛒 COMPRA — ROUND '+cs.round+' · PLACAR '+cs.meu+' x '+cs.deles;
   $('buyInfo').innerHTML='💰 Ouro: <b style="color:#ffd23e">'+cs.ouro+'</b> · '+(cs.round<=4?'Você ATACA: plante a bomba neon no site A ou B, ou elimine o esquadrão.':'Você DEFENDE: impeça o plant ou desarme a bomba.')+' Primeiro a 5 rounds.';
   const itens=[
@@ -3730,14 +3759,14 @@ function csBuy(){
   $('buyGrid').innerHTML='';
   itens.forEach(it=>{const b=document.createElement('button');b.className='buyCard';
     b.innerHTML=it[0]+'<small>💰 '+it[1]+'</small>';b.disabled=cs.ouro<it[1];
-    b.onclick=()=>{if(cs.ouro<it[1]){shakeEl(b);return;}cs.ouro-=it[1];it[2]();sfx.pickup();toast('🛒 Comprou · ouro restante 💰'+cs.ouro);cs.round--;csBuy();};
+    b.onclick=()=>{if(G.mode2!=='cs'||cs.fase!=='compra'||$('scrBuy').classList.contains('hidden'))return;if(cs.ouro<it[1]){shakeEl(b);return;}cs.ouro-=it[1];it[2]();sfx.pickup();toast('🛒 Comprou · ouro restante 💰'+cs.ouro);renderCsBuy();};
     $('buyGrid').appendChild(b);});
-  $('scrBuy').classList.remove('hidden');showTouchUI(false);
+  $('scrBuy').classList.remove('hidden');showTouchUI(false);return true;
 }
 function darArma(i){if(!G.owned.includes(i))G.owned.push(i);G.weapon=i;G.ammo=WEAPONS[i].mag;G.weaponAmmo[i]=G.ammo;hudCache.weapon=null;updateHUD();}
-$('btnBuyGo').addEventListener('click',()=>{$('scrBuy').classList.add('hidden');csRound();});
+$('btnBuyGo').addEventListener('click',()=>{if(G.mode2!=='cs'||!G.cs||G.cs.fase!=='compra')return;csCancelarCompraPendente();$('scrBuy').classList.add('hidden');csRound();});
 function csRound(){
-  const cs=G.cs;cs.fase='round';cs.tempo=100;cs.bomb=null;cs.plant=0;cs.defuse=0;cs.plantado=false;
+  const cs=G.cs;if(G.mode2!=='cs'||!cs||cs.fase!=='compra')return;csCancelarCompraPendente();$('scrBuy').classList.add('hidden');cs.fase='round';cs.tempo=100;cs.bomb=null;cs.plant=0;cs.defuse=0;cs.plantado=false;
   enemies=[];orbs=[];allies=[];G.spawnQueue=[];G.toSpawn=0;G.cleared=false;
   G.health=maxHealth();if(!G.armor)G.shield=maxShield();
   G.ammo=WEAPONS[G.weapon].mag;G.weaponAmmo[G.weapon]=G.ammo;
@@ -3755,17 +3784,24 @@ function csRound(){
 function csOnKill(e){if(G.cs)G.cs.ouro+=300;}
 function csRoundDone(){return false;}
 function csFimRound(venci,motivo){
-  const cs=G.cs;if(cs.fase!=='round')return;cs.fase='fim';
+  const cs=G.cs;if(!cs||cs.fase!=='round')return;cs.fase='fim';
   if(venci){cs.meu++;cs.ouro+=1400;}else{cs.deles++;cs.ouro+=800;}
-  showBanner(venci?'🏆 ROUND NOSSO!':'💥 ROUND DELES',motivo+' · Placar '+cs.meu+' x '+cs.deles);
+  /* round acabou de verdade: congela ja, pra loja nao aparecer no meio da acao */
+  G.mode='paused';clearInputs();showTouchUI(false);$('scrBuy').classList.add('hidden');objHud('');
+  const acabou=cs.meu>=5||cs.deles>=5;
+  showBanner(venci?'🏆 ROUND NOSSO!':'💥 ROUND DELES',motivo+' · Placar '+cs.meu+' x '+cs.deles+(acabou?'':' · 🛒 compra do próximo round já já…'));
   sfx[venci?'win':'over']();
-  setTimeout(()=>{if(G.mode2!=='cs')return;
-    if(cs.meu>=5||cs.deles>=5){G.score+=cs.meu*1000;META.coins+=cs.meu*60;saveMeta();
-      if(cs.meu>=5)victoryGame();else gameOver();objHud('');}
-    else csBuy();},2600);
+  csCancelarCompraPendente();
+  const token=csBuyToken,csRef=cs;
+  csBuyTimer=setTimeout(()=>{csBuyTimer=null;
+    if(token!==csBuyToken||G.mode2!=='cs'||G.cs!==csRef||csRef.fase!=='fim')return;
+    if(csRef.meu>=5||csRef.deles>=5){G.score+=csRef.meu*1000;META.coins+=csRef.meu*60;saveMeta();
+      if(csRef.meu>=5)victoryGame();else gameOver();objHud('');}
+    else csBuy('entre-rounds');},2600);
 }
 function csTick(dt){
   const cs=G.cs;if(!cs)return;
+  if(cs.fase==='round'&&!$('scrBuy').classList.contains('hidden'))$('scrBuy').classList.add('hidden');
   if(cs.fase!=='round'){objHud('');return;}
   cs.tempo-=dt;
   const vivos=enemies.length,aliados=allies.length+1;
@@ -4446,7 +4482,7 @@ function aoGirar(){
     }
   }else if(autoPausadoGiro){
     autoPausadoGiro=false;
-    if(G.mode==='paused'&&$('scrPause').classList.contains('hidden'))G.mode='playing';
+    if(G.mode==='paused'&&$('scrPause').classList.contains('hidden')&&$('scrBuy').classList.contains('hidden')&&!(G.mode2==='cs'&&G.cs&&G.cs.fase!=='round'))G.mode='playing';
   }
   setTimeout(resize,80);setTimeout(resize,300);
 }
