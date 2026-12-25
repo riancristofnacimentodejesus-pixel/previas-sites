@@ -14,6 +14,8 @@ button{font-family:inherit;cursor:pointer;color:#fff}
 /* ===== LOBBY (posicionamento estilo print de referência, identidade Véu Zero) ===== */
 #lobby{position:fixed;inset:0;z-index:10;pointer-events:none;font-style:italic}
 #lobby>*{pointer-events:auto}
+#lobby::before{content:'';position:absolute;left:0;top:0;bottom:0;width:250px;pointer-events:none;
+ background:linear-gradient(90deg,rgba(8,12,10,.52),rgba(8,12,10,.22) 62%,transparent)}
 #lobby button{font-style:italic}
 /* topo: perfil + moedas à esquerda */
 #topbar{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:flex-start;pointer-events:none}
@@ -52,7 +54,7 @@ button{font-family:inherit;cursor:pointer;color:#fff}
 /* menu vertical esquerdo */
 #leftMenu{position:absolute;left:0;top:163px;width:154px;display:flex;flex-direction:column}
 .menuBtn{display:flex;align-items:center;gap:7px;height:27px;white-space:nowrap;padding:0 8px 0 10px;border:0;background:transparent;
- font-weight:1000;font-size:13px;letter-spacing:.4px;text-align:left;color:#fff;text-shadow:0 2px 7px rgba(0,0,0,.85);position:relative;transition:transform .1s}
+ font-weight:1000;font-size:13px;letter-spacing:.4px;text-align:left;color:#fff;text-shadow:0 2px 7px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9);position:relative;transition:transform .1s}
 .menuBtn i{font-style:normal;font-size:16px;width:22px;text-align:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
 .menuBtn:active{transform:translateX(4px) scale(.97)}
 .menuBtn.hot{color:#ffb300}
