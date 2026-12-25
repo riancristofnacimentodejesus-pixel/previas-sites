@@ -90,6 +90,7 @@ td:last-child{text-align:right;color:#ffd23e}
     <div class="spacer"></div>
     <div class="chip" id="coinChip">🪙 0</div>
     <button class="btn ghost" id="soundBtn">🔊 Som</button>
+    <button class="btn ghost" id="controlsBtn">🎮 Controles: Normal</button>
   </div>
   <div id="garageBottom">
     <button class="arrow" id="carPrev">‹</button>
@@ -183,7 +184,7 @@ const TRACKS=[
  {name:'Serra do Véu',icon:'⛰️',sub:'curvas na montanha',biome:'mountain',sky:'#f7a56b',horizon:'#ffe7c9',fog:[120,450],ground:'#52945a',road:'#43464d',elev:15,
   pts:[[0,-160],[80,-120],[60,-45],[130,0],[95,70],[140,135],[55,170],[-30,120],[-95,150],[-150,70],[-95,10],[-145,-75],[-70,-130]]},
 ];
-let save={coins:600,owned:[0],car:0,colors:{},track:0,laps:3,sound:true,best:{}};
+let save={coins:600,owned:[0],car:0,colors:{},track:0,laps:3,sound:true,invert:false,best:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('moto-veu')||'{}'))}catch(e){}
 const persist=()=>{try{localStorage.setItem('moto-veu',JSON.stringify(save))}catch(e){}};
 let viewCar=save.car;
@@ -398,9 +399,9 @@ function drawCar(x,y,z,yaw,carIdx,colorHex,wheelRot,steer,opts={}){
  B(.3,.42,-.75,.13,.13,.85,chrome);                  /* escapamento */
  B(0,.34,.55,.34,.3,.5,dark);                        /* frente do motor */
  /* garfo + guidão (vira com steer) */
- const gx=Math.sin(steer*.45)*.28;
- B(gx*.4,.78,.92,.12,.85,.12,chrome,-.38,steer*.2);
- B(gx,1.14,.78,.78,.09,.12,black,0,steer*.15);
+ const gx=-Math.sin(steer*.45)*.28;
+ B(gx*.4,.78,.92,.12,.85,.12,chrome,-.38,-steer*.2);
+ B(gx,1.14,.78,.78,.09,.12,black,0,-steer*.15);
  B(gx-.42,1.14,.78,.16,.13,.2,black);B(gx+.42,1.14,.78,.16,.13,.2,black);
  B(gx,1.02,.98,.34,.3,.1,hex('#fff3b0'),-.3);        /* farol */
  if(body==='sport'||body==='motogp'){
@@ -846,13 +847,13 @@ function stepPlayer(dt){
  const maxSp=34+def.speed*26,accel=13+def.acc*13;
  const fx=Math.sin(player.yaw),fz=Math.cos(player.yaw);
  let fSpeed=player.vx*fx+player.vz*fz;
- const steerIn=(input.left?-1:0)+(input.right?1:0);
+ const steerIn=((input.right?1:0)-(input.left?1:0))*(save.invert?-1:1);
  player.steer=lerp(player.steer,steerIn,1-Math.pow(.0001,dt));
  const gripBase=.55+def.grip*.4;
  const drifting=input.drift&&Math.abs(fSpeed)>9;
  const turnRate=(1.55+def.grip*.55)*(drifting?1.55:1)*clamp(Math.abs(fSpeed)/10,0,1)/(1+Math.abs(fSpeed)/55);
  if(race.phase==='race'||race.phase==='done')
-  player.yaw+=player.steer*turnRate*dt*(fSpeed<0?-1:1);
+  player.yaw-=player.steer*turnRate*dt*(fSpeed<0?-1:1);
  const nfx=Math.sin(player.yaw),nfz=Math.cos(player.yaw);
  /* decompõe velocidade em frente/lateral p/ drift */
  let vf=player.vx*nfx+player.vz*nfz;
@@ -932,7 +933,7 @@ function stepBot(b,dt){
  const accel=target>b.speed?11+def.acc*9:26;
  b.speed+=clamp(target-b.speed,-accel*dt,accel*dt);
  b.yaw+=clamp(d,-1.5*dt,1.5*dt)*(0.55+def.grip*.6);
- b.steer=clamp(d*1.6,-1,1);
+ b.steer=clamp(-d*1.6,-1,1);
  b.x+=Math.sin(b.yaw)*b.speed*dt;b.z+=Math.cos(b.yaw)*b.speed*dt;
  nearestIdx(b);b.y=lerp(b.y,b.groundY,1-Math.pow(.000001,dt));
  b.wheel+=b.speed*dt/.36;b.lean=lerp(b.lean||0,b.steer*clamp(b.speed/36,0,1)*.58,1-Math.pow(.01,dt));b.wheelie=lerp(b.wheelie||0,(Math.sin(race.time*.5+b.skill*30)>.93&&b.speed>24)?1:0,dt*2);b.driftAmt=Math.abs(d)>.42&&b.speed>20?.8:0;
@@ -1172,12 +1173,14 @@ function refreshMenu(){
  document.querySelectorAll('.tcard').forEach(el=>el.onclick=()=>{save.track=+el.dataset.tr;persist();buildTrack(save.track);miniScale=null;refreshMenu();beep(620,.08,.15)});
  $('lapsBtn').textContent=save.laps+' VOLTAS';
  $('soundBtn').textContent=save.sound?'🔊 Som':'🔇 Som';
+ $('controlsBtn').textContent=save.invert?'🔄 Controles: Invertido':'🎮 Controles: Normal';
 }
 $('carPrev').onclick=()=>{viewCar=(viewCar+CARS.length-1)%CARS.length;refreshMenu();beep(520,.07,.14)};
 $('carNext').onclick=()=>{viewCar=(viewCar+1)%CARS.length;refreshMenu();beep(520,.07,.14)};
 $('buyBtn').onclick=()=>{const c=CARS[viewCar];
  if(!save.owned.includes(viewCar)){if(save.coins<c.price)return;save.coins-=c.price;save.owned.push(viewCar);coinSnd()}
  save.car=viewCar;persist();refreshMenu();showMsg('🏎️ '+c.name,1.6)};
+$('controlsBtn').onclick=()=>{save.invert=!save.invert;persist();refreshMenu();beep(620,.08,.15)};
 $('lapsBtn').onclick=()=>{save.laps=save.laps===2?3:save.laps===3?5:2;persist();refreshMenu()};
 $('soundBtn').onclick=()=>{save.sound=!save.sound;persist();refreshMenu();
  if(save.sound){audioInit();beep(740,.1,.18)}else engineUpdate(0,false,false)};
@@ -1190,7 +1193,7 @@ $('raceBtn').onclick=()=>{save.car=save.owned.includes(viewCar)?viewCar:save.car
 let camDrag=null;
 cv.addEventListener('pointerdown',e=>{camDrag={id:e.pointerId,x:e.clientX,y:e.clientY}});
 cv.addEventListener('pointermove',e=>{if(!camDrag||e.pointerId!==camDrag.id)return;
- camOff-=(e.clientX-camDrag.x)*.006;camPitch=clamp(camPitch+(e.clientY-camDrag.y)*.02,-1.6,5);
+ camOff-=(e.clientX-camDrag.x)*.006*(save.invert?-1:1);camPitch=clamp(camPitch+(e.clientY-camDrag.y)*.02,-1.6,5);
  camDrag.x=e.clientX;camDrag.y=e.clientY;});
 const camEnd=e=>{if(camDrag&&e.pointerId===camDrag.id)camDrag=null};
 cv.addEventListener('pointerup',camEnd);cv.addEventListener('pointercancel',camEnd);
@@ -1230,7 +1233,7 @@ function drawScene(now,dt){
  for(const b of bots)drawCar(b.x,b.y,b.z,b.yaw,b.car,b.color,b.wheel,b.steer,{nitro:b.speed>38,lean:b.lean,wheelie:b.wheelie});
  for(const r of MP.remotes.values())drawRider(r.x,r.y,r.z,r.yaw,r.car,r.color,r.wheel,r.steer,{lean:r.lean||0,wheelie:r.wheelie||0});
  const roll=player.steer*clamp(Math.abs(player.speed)/40,0,1)*-.06;
- drawRider(player.x,player.y,player.z,player.yaw+(player.driftAmt>.4?player.steer*.34:0),
+ drawRider(player.x,player.y,player.z,player.yaw-(player.driftAmt>.4?player.steer*.34:0),
   player.car,player.color,player.wheel,player.steer,{nitro:player.usingNitro,lean:player.lean,wheelie:player.wheelie});
  /* partículas */
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;
