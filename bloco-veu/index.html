@@ -1643,10 +1643,10 @@ function loop(now){
    if(loadingWorld){renderer.render(scene,camera);return}
    /* fundo do menu: câmera passeando sobre um mundo de vitrine */
    menuAngle+=dt*0.045;
-   if(!window.__menuC){let best=null,bs=-1;
+   if(!window.__menuC){let best=null,bs=-999;
      for(let x=-90;x<90;x+=6)for(let z=-90;z<90;z+=6){
        const h=heightAt(x,z),b=biomeAt(x,z);
-       let sc=(b==='forest'?6:b==='plains'?3:-20)+(h>SEA+3&&h<SEA+13?3:-20);
+       let sc=(b==='forest'?6:b==='plains'?3:b==='snow'?0:-8)+(h>SEA+3&&h<SEA+13?3:-6);
        for(let dx=-18;dx<=18;dx+=6)for(let dz=-18;dz<=18;dz+=6)
          if(structureAt(x+dx,z+dz))sc+=1.5;
        for(let a=0;a<8;a++){const hx=heightAt(x+Math.cos(a)*26,z+Math.sin(a)*26);
