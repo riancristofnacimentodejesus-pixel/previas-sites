@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Davi.com.corn</title>
+    <style>
+      :root { --bg: #ffffff; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #0a0a0a; }
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; overflow: hidden; }
+      body {
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .dedo {
+        font-size: min(78vw, 78dvh);
+        line-height: 1;
+        text-align: center;
+        animation: entra 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both,
+                   balanca 2.4s ease-in-out 0.45s infinite;
+        transform-origin: 50% 85%;
+      }
+      @keyframes entra {
+        from { transform: scale(0) rotate(-14deg); opacity: 0; }
+        to   { transform: scale(1) rotate(0deg);  opacity: 1; }
+      }
+      @keyframes balanca {
+        0%, 100% { transform: rotate(-2.5deg); }
+        50%      { transform: rotate(2.5deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dedo { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dedo" role="img" aria-label="Dedo do meio">🖕</div>
+  </body>
+</html>
